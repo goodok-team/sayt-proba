@@ -1,0 +1,82 @@
+/* Карточка проекта = место + живой экран. Экран лежит поверх картинки: углы заданы в процентах кадра. */
+.sceny{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.scard{position:relative;display:block;border-radius:22px;overflow:hidden;border:1px solid var(--rule);background:#0d1524;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .35s}
+.scard:hover,.scard:focus-visible{transform:translateY(-5px);border-color:var(--c);box-shadow:0 26px 70px -24px color-mix(in srgb,var(--c) 55%,transparent)}
+.scena{position:relative;aspect-ratio:3/2;overflow:hidden}
+.scena .plan{position:absolute;inset:-.7%;container-type:inline-size;transform-origin:100% 45%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.scard:hover .plan{transform:scale(1.05)}
+.scena img{width:100%;height:100%;object-fit:cover}
+.scena .zhivo{position:absolute;inset:0;width:100%;height:100%}
+.ekran{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);container-type:size;overflow:hidden;will-change:transform;background:#0d1626;color:#eef3fb;box-shadow:0 0 38px -6px color-mix(in srgb,var(--c) 45%,transparent)}
+.ekran *{line-height:1.25}
+.scard[hidden]{display:none}
+/* сцена на странице проекта: крупная, без перехода */
+.scard.odna{box-shadow:0 30px 80px rgba(0,0,0,.5)}.scard.odna:hover{transform:none}
+.scard .txt{position:relative;padding:18px 24px 22px;margin-top:-1px;background:linear-gradient(#0b1220,#0d1524)}
+.scard .tag{font-size:12px;font-weight:700;color:var(--c);letter-spacing:.06em;text-transform:uppercase}
+.scard h3{font-size:27px;margin:5px 0 6px}
+.scard p{margin:0;color:var(--muted);font-size:15.5px}
+
+/* общие детали экранов: размеры от ширины экрана (cqw), поэтому ничего не обрезается */
+.ek{position:absolute;inset:0;display:flex;flex-direction:column;gap:2.2cqw;padding:4.5cqw}
+.ek .sh{display:flex;justify-content:space-between;align-items:baseline;font-weight:750;font-size:var(--f1)}
+.ek .sh small{font-weight:500;color:#8fa0bb;font-size:var(--f3)}
+.ek .str{display:flex;justify-content:space-between;align-items:center;gap:2cqw;padding:2.5cqw 3cqw;border-radius:2.4cqw;background:#14203a;font-size:var(--f2);transition:opacity .45s,transform .45s,background .4s,box-shadow .4s}
+.ek .str b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.skr{opacity:0;transform:translateY(12%)}
+.vid{opacity:1;transform:none}
+
+/* «Подробнее» живёт на экране устройства и видна на каждом шаге истории */
+.podr{flex:none;margin-top:auto;padding:2.5cqw;border-radius:2.6cqw;text-align:center;font-weight:750;font-size:5cqw;color:#fff;background:color-mix(in srgb,var(--c) 26%,#0d1626);border:.5cqw solid var(--c);transition:background .2s,color .2s}
+.podr::after{content:"→";display:inline-block;margin-left:.4em;transition:transform .2s}
+.scard:hover .podr,.scard:focus-visible .podr{background:var(--c);color:#0a101c}.scard:hover .podr::after{transform:translateX(25%)}
+
+/* экраны-мониторы: общая сетка */
+.goodok,.postav,.pribor,.erten,.mat,.kat,.fabr,.kassa{--f1:5.6cqw;--f2:4.9cqw;--f3:4.1cqw;gap:1.5cqw!important;padding:3.4cqw 4.2cqw!important}
+.goodok .str,.postav .str,.pribor .str,.erten .str,.mat .str{padding:1.7cqw 3cqw}
+.str span small{color:#8fa0bb;font-size:var(--f3);margin-left:.6em}
+.ek .plus b{color:#3ddc97}.ek .minus{background:#3a1f30}.ek .minus b{color:#ff9d9d}.ek .vnim{background:#3b3018}.ek .vnim b,.ek .vnim small{color:#ffd479}.ek .luch{box-shadow:inset 1cqw 0 0 #3ddc97}.ek .luch b{color:#3ddc97}
+.ek .kn{flex:none;padding:2.3cqw;border-radius:2.6cqw;text-align:center;font-weight:750;font-size:5cqw;background:#dfe7f5;color:#0c1424;transition:transform .15s,background .35s}
+.ek .kn.zhmi{transform:scale(.95)}.ek .kn.ok{background:#3ddc97;color:#04170e}
+.ek .itog{display:flex;justify-content:space-between;align-items:baseline;font-size:5cqw;color:#a9b6cc}.ek .itog b{font-size:9.5cqw;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.goodok .cena{display:flex;justify-content:space-between;font-size:5.4cqw;font-weight:700;padding:.6cqw 3cqw;transition:.45s}
+.goodok .str{padding:1.1cqw 3cqw}.goodok .str b{color:#ffb4a8;font-weight:600}.goodok .itog{padding:0 1cqw;transition:color .3s}.goodok .itog.ok b{color:#3ddc97}
+.postav{gap:1.2cqw!important;padding-block:2.8cqw!important}.postav .str{padding-block:1.2cqw!important}.postav .podr{padding:2cqw}
+.postav .dva{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw;transition:.45s}.postav .dva div{padding:1.4cqw 3cqw;border-radius:2.4cqw;background:#10302f}.postav .dva small{display:block;font-size:3.7cqw;color:#a9c9c6;white-space:nowrap}.postav .dva b{white-space:nowrap;font-size:7.4cqw;color:#fff}
+.pribor .zapas{padding:1.6cqw 3cqw 2cqw;border-radius:2.4cqw;background:#14203a;font-size:4.9cqw;transition:.45s}.pribor .zapas div{display:flex;justify-content:space-between}.pribor .zapas>i{display:block;height:2cqw;margin:1.5cqw 0;border-radius:1cqw;background:#26355a;overflow:hidden}.pribor .zapas u{display:block;height:100%;width:100%;border-radius:inherit;background:#3ddc97;transform-origin:0 50%;transition:transform 1.8s cubic-bezier(.4,0,.3,1),background 1.8s}
+.pribor .zapas em{font-style:normal;font-weight:700;color:#ffd479;opacity:0;transition:opacity .4s}.pribor .malo u{transform:scaleX(.3);background:#ffb84d}.pribor .malo em{opacity:1}
+.erten .polosa{height:2cqw;border-radius:1cqw;background:#1b2a48;overflow:hidden}.erten .polosa i{display:block;height:100%;background:var(--c);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.3s ease-in-out}.erten .polosa.polno i{transform:none}
+.erten .zad{display:flex;align-items:center;gap:3cqw;padding:1.8cqw 3cqw;border-radius:2.4cqw;border:.4cqw dashed #3b5b8c;font-size:4.9cqw;transition:.45s}.erten .zad small{display:block;font-size:4.1cqw;color:#8fa0bb}.erten .zad i{flex:none;width:5.4cqw;height:5.4cqw;border-radius:1.4cqw;border:.6cqw solid var(--c)}
+.mat .ost{display:flex;justify-content:space-between;font-size:4.5cqw;color:#a9b6cc;padding:0 1cqw;transition:.45s}.mat .ost b{color:#fff;white-space:nowrap}
+.kat .tov{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw}.kat .tov div{padding:1.4cqw 1.4cqw 1.2cqw;border-radius:2.6cqw;background:#14203a;text-align:center;font-size:4.7cqw;border:.6cqw solid transparent;transition:.45s}.kat .tov i{display:block;height:31cqw;border-radius:1.8cqw;margin-bottom:1cqw;background:url(vemci-tovary.webp) calc(var(--n)*50%) 0/300% 100%}.kat .tov .vyb{border-color:var(--c)}
+.ek .push{position:absolute;left:3cqw;right:3cqw;top:3cqw;padding:2.6cqw 3.6cqw;border-radius:3cqw;background:#f4f7fd;color:#0c1424;font-size:4.7cqw;box-shadow:0 3cqw 10cqw rgba(0,0,0,.55);transform:translateY(-150%);transition:transform .55s cubic-bezier(.2,.9,.25,1.1)}.ek .push b{display:block}.ek .push.vid{transform:none}
+.chat{--f1:9cqw;--f3:6.2cqw;padding:6cqw 5cqw 5cqw!important;gap:3.2cqw!important}.chat .sh{display:block}.chat .sh small{display:block;color:#57d9b2}.chat .lenta{display:flex;flex-direction:column;gap:2.4cqw}.chat p{margin:0;max-width:90%;padding:2.8cqw 4cqw;border-radius:5cqw 5cqw 5cqw 1.4cqw;background:#1b2740;font-size:6.2cqw;color:#eef3fb;transition:.45s;align-self:flex-start}.chat p.ya{align-self:flex-end;background:#12503f;border-radius:5cqw 5cqw 1.4cqw 5cqw}
+.chat .mened{margin-top:auto;padding:3cqw 4cqw;border-radius:4.4cqw;background:#3b3018;color:#ffe3a6;font-size:6cqw;transition:.45s}.chat .mened b{display:block}.chat .podr,.zal .podr{margin-top:0;font-size:8cqw;padding:4.4cqw;border-radius:4.4cqw}
+.fabr .sh{gap:3cqw}.fabr .sh span{font-size:5cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fabr .sh small{flex:none}
+.fabr .shagi{display:flex;flex-direction:column;gap:1.5cqw}.fabr .shagi div{padding:1.7cqw 3cqw;border-radius:2.4cqw;background:#14203a;font-size:4.6cqw;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:poyav .45s}.fabr .shagi small{display:block;font-weight:500;color:#8fa0bb;font-size:3.9cqw}.fabr .shagi .seychas{background:color-mix(in srgb,var(--c) 34%,#14203a)}
+.fabr .gotovo{font-size:4.8cqw;font-weight:650;color:#3ddc97;transition:.45s}@keyframes poyav{from{opacity:0;transform:translateY(20%)}}
+/* схема вместо картинки: монитор рисуем так же, как на картинках */
+.scena .shema{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#05070d}
+.monitor{position:absolute;left:55.2%;top:12%;width:43.2%;height:57.4%;border-radius:1.6cqw;background:#2b2a30;box-shadow:inset 0 0 0 1px #57504c,0 20px 50px rgba(0,0,0,.6)}
+.monitor::before,.monitor::after{content:"";position:absolute;background:linear-gradient(#17171b,#222127)}.monitor::before{left:36%;width:28%;top:100%;height:12%}.monitor::after{left:18%;width:64%;top:111%;height:7%;border-radius:10px;box-shadow:0 18px 40px #000,inset 0 1px 0 #57504c}
+
+/* Сервис по замене масла */
+.kassa .str{padding:1.25cqw 3cqw}
+.kassa .kn{background:#e9c46a;color:#1a1405}
+.kassa .sh small{transition:color .3s}.kassa .sh.spis small{color:#3ddc97}
+
+/* Фитнес-зал */
+.zal{--f1:10.5cqw;--f2:8.4cqw;--f3:6.8cqw;gap:4cqw!important;padding:9cqw 5cqw 6cqw!important}
+.zal .sh{display:block}.zal .sh small{display:block;margin-top:1cqw}
+.zal .str{padding:5.6cqw 4cqw 5.6cqw 5cqw;border-radius:4.4cqw}
+.zal .str span small{display:block;margin-left:0;color:#8fa0bb;font-size:6.4cqw;margin-top:1cqw;white-space:nowrap}
+.zal .met{flex:none;width:11cqw;height:11cqw;border-radius:50%;border:.8cqw solid #3a4c6b;display:grid;place-items:center;font-size:6cqw;font-weight:800;color:transparent;transition:.25s}
+.zal .byl{box-shadow:inset 1.2cqw 0 0 #3ddc97}.zal .byl .met{background:#3ddc97;border-color:#3ddc97;color:#04170e;transform:scale(1.08)}
+.zal .dolg{background:#3a1f30;box-shadow:inset 1.2cqw 0 0 #ff6b6b}.zal .dolg .met{background:#ff6b6b;border-color:#ff6b6b;color:#2a0508}.zal .dolg span small{color:#ff9d9d}
+.zal .niz{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;font-size:7.4cqw;color:#a9b6cc}
+.zal .niz b{font-size:14cqw;color:#fff;font-variant-numeric:tabular-nums}
+.zal .push{position:absolute;left:4cqw;right:4cqw;top:4cqw;padding:4.6cqw;border-radius:5cqw;background:#f4f7fd;color:#0c1424;font-size:7.2cqw;box-shadow:0 3cqw 10cqw rgba(0,0,0,.55);transform:translateY(-140%);transition:transform .55s cubic-bezier(.2,.9,.25,1.1)}
+.zal .push b{display:block}.zal .push.vid{transform:none}
+
+@media (max-width:820px){.sceny{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.scard,.scena .plan,.ek *{transition:none!important;animation:none!important}}

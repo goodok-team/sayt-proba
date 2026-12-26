@@ -80,6 +80,8 @@ body.still *, body.still *::before, body.still *::after { animation-play-state: 
 .встроено .top > div:first-child, .встроено .demo-note { display: none; }
 .встроено .top { padding-top: 12px; justify-content: flex-start; }
 .без-кнопок .views { display: none; }
+.карточка :is(.top, .demo-note, .scen, .step, .info, .сх-кн, .сх-подсказка) { display: none !important; }
+.карточка .stage { margin: 0; border: 0; border-radius: 0; min-height: 0; }
 
 /* телефон: компактные поля, верхняя строка переносится, панель шага в одну колонку, карточка агента — снизу */
 @media (max-width: 640px) {
@@ -301,6 +303,15 @@ window.ВИДЫ.push({
       l = Math.min(...рр.map(x => x[0])) - 140; t = Math.min(...рр.map(x => x[1])) - 110;
       r = Math.max(...рр.map(x => x[0] + x[2])) + 140; b = Math.max(...рр.map(x => x[1] + x[3])) + 110;
       s = Math.max(this.обзор, Math.min(1.05, (this.w - 40) / (r - l), (this.h - 40) / (b - t)));
+    }
+    // карточка на сайте (?kartochka): справа стоит монитор, поэтому пару ведём в левой части; далёкую пару — к получателю
+    if (this.карточка === undefined) this.карточка = document.documentElement.classList.contains('карточка');
+    if (this.карточка && ids && ids.length) {
+      const W = this.w * .54, рр = ids.map(id => S.места[id]).filter(Boolean), п = рр[рр.length - 1];
+      l = Math.min(...рр.map(x => x[0])); t = Math.min(...рр.map(x => x[1])); r = Math.max(...рр.map(x => x[0] + x[2])); b = Math.max(...рр.map(x => x[1] + x[3]));
+      s = Math.min(1.05, (W - 32) / (r - l), (this.h - 60) / (b - t));
+      if (s < .42) { s = .62; l = п[0]; t = п[1]; r = п[0] + п[2]; b = п[1] + п[3]; }
+      return this.камера({s, x: W / 2 - (l + r) / 2 * s, y: this.h / 2 - (t + b) / 2 * s}, сразу);
     }
     this.камера({s, x: this.w / 2 - (l + r) / 2 * s, y: this.h / 2 - (t + b) / 2 * s}, сразу);
   },
@@ -2134,6 +2145,7 @@ window.СПРАЙТЫ_ОФИСА = {"курьер-1": {"src": "data:image/png;ba
   const созданы = new Set();
 
   // ---------- разметка оболочки ----------
+  if (/[?&]kartochka/.test(location.search)) document.documentElement.classList.add('карточка');   // карточка проекта на сайте: только сама схема
   if (/[?&]bez-knopok/.test(location.search)) document.documentElement.classList.add('без-кнопок');   // виды переключает страница сайта
   const табы = $('#views'), scen = $('#scen'), сцена = $('#stage');
   ВИДЫ.forEach(в => {

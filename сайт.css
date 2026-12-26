@@ -275,6 +275,13 @@ footer.site .wrap span:last-child{margin-left:auto}
 .ask textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;resize:vertical;min-height:84px}
 .ask textarea:focus{outline:none;border-color:var(--gemini)}
 .ask .acts{justify-content:flex-start;margin-top:14px}
+.ask-q small{margin-left:6px;font-weight:500;font-size:13px;color:var(--dim)}
+.ask-msg{margin-top:12px;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#123b31;color:#eafaf3}
+.ask-msg small{display:block;margin-bottom:4px;font-size:12px;color:#8fd6bd}
+.ask-msg p{margin:0;font-size:15px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.eshche{margin-top:44px}.eshche h3{font-size:24px;margin:0 0 16px}.eshche .cards{grid-template-columns:repeat(2,1fr);align-items:start}
+.eshche:not(:has(.pcard:not([hidden]))){display:none}
+@media (max-width:820px){.eshche .cards{grid-template-columns:1fr}}
 .ask-note{margin-top:10px;font-size:13px;color:var(--dim)}
 
 /* Проверка магазина (страница GoodOk) */

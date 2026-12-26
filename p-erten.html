@@ -8,7 +8,8 @@
 <meta name="description" content="Деньги и задачи нескольких направлений бизнеса в одном планере. Каждый в команде видит только свои проекты.">
 <!-- Прототип сайта GoodOk team. Собрано программой собрать-сайт.py — правьте её, а не этот файл. -->
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.САЙТ_ГОТОВ)document.documentElement.classList.remove('js')},4000)</script>
-<link rel="stylesheet" href="сайт.css?v=67d0ea23">
+<link rel="stylesheet" href="сайт.css?v=f34ac6bc">
+<link rel="stylesheet" href="сцены/сцены.css?v=390219c7">
 <link rel="icon" href="файлы/смелый-визуал/общее/маяк-значок.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#090e19">
@@ -43,13 +44,7 @@
     <div class="chips"><span class="chip">Next.js</span><span class="chip">React</span><span class="chip">SQLite</span></div>
     
   </div>
-  <div class="rv"><div class="mock" style="--c:#5fb3f9">
-  <div class="mh">Направление «Магазин» · декабрь <small>деньги и задачи</small></div>
-  <div class="kpis"><div class="kpi"><small>Пришло</small><b class="g">1 840 000 ₸</b></div><div class="kpi"><small>Ушло</small><b>1 210 000 ₸</b></div><div class="kpi"><small>Отложено на налог</small><b class="y">95 000 ₸</b></div></div>
-  <div class="row"><span>Долг поставщику · до 28.12</span><span class="r">−300 000 ₸</span></div>
-  <div class="row ok"><span>Задача: заказать упаковку</span><span class="g">сделано</span></div>
-  <div class="row warn"><span>Задача: сверить выписку банка</span><span class="y">срок завтра</span></div>
-  <div class="cap">макет, демо-данные</div></div></div>
+  <div class="scard odna" style="--c:var(--por)" data-scena="erten"><div class="scena"><div class="plan"><img loading="lazy" decoding="async" src="сцены/erten.webp?v=14" alt="Домашний кабинет предпринимателя, за окном ночной приморский город"><div class="ekran" style="--x:55.859%;--y:16.602%;--w:40.430%;--h:53.711%"><div class="ek erten"><div class="sh"><span>Выписка банка</span><small>48 операций</small></div><div class="polosa"><i></i></div><div class="str skr "><span>Магазин</span><b>+630 000 ₸</b></div><div class="str skr "><span>Студия</span><b>+180 000 ₸</b></div><div class="str skr "><span>Доставка</span><b>−45 000 ₸</b></div><div class="zad skr"><i></i><span>Вернуть долг поставщику<small>до 28 декабря</small></span></div></div></div></div></div></div>
 </section>
 </main>
 <section class="block"><div class="wrap" style="--c:var(--por)"><div class="head rv"><div><div class="kicker">История проекта</div><h2>Как это было</h2></div></div><div class="story"><div class="story-st rv"><div class="kicker c">Задача</div><p>Видеть деньги, долги и задачи отдельно по каждому направлению бизнеса и вести их вместе с командой, где каждый видит только своё.</p></div><div class="story-st rv"><div class="kicker c">Что сделали</div><p>Планер с направлениями: у каждого свои счета, статьи, доски и задачи. Доступ к направлению выдаётся участнику, вход через Google.</p></div><div class="story-st rv"><div class="kicker c">Проверено</div><p>Перед выпуском веб-версии прошли около 150 проверок: трое работали в одном пространстве, и суммы во всех отчётах сошлись с записями.</p></div></div><div class="story-nums"><div class="story-n rv"><b>≈150</b><span>проверок перед выпуском</span></div><div class="story-n rv"><b>0</b><span>расхождений в суммах отчётов</span></div></div></div></section>
@@ -83,9 +78,11 @@
   <h2>Нужно что-то похожее на «Ертен Бугун»?</h2>
   <p>Расскажите, как сейчас устроена работа. Скажем, что можно взять из готового, а что сделать под вас.</p>
   <form class="ask" data-proekt="Ертен Бугун" data-wa="https://wa.me/77064005043" data-tg="https://t.me/+77064005043" onsubmit="return false">
-    <div class="ask-q">Что нужно?</div>
-    <div class="ask-chips"><button type="button">Кабинет для Kaspi</button><button type="button">Разбор магазина</button><button type="button">ИИ-агенты</button><button type="button" class="on">Приложение или бот</button><button type="button">Другое</button></div>
-    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Например: продаю на Kaspi, хочу видеть прибыль по каждому товару"></textarea>
+    
+    <div class="ask-q">Что зацепило? <small>можно отметить несколько</small></div>
+    <div class="ask-chips ask-like"><button type="button" aria-pressed="false">Операции, долги, фонды</button><button type="button" aria-pressed="false">Выписка банка из файла</button><button type="button" aria-pressed="false">Задачи и сроки</button><button type="button" aria-pressed="false">Команда</button><button type="button" aria-pressed="false">Привычки и напоминания</button></div>
+    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Пара слов о вашем деле, если хотите"></textarea>
+    <div class="ask-msg" aria-live="polite"><small>Ваше сообщение</small><p></p></div>
     <div class="acts">
       <a class="btn wa" href="https://wa.me/77064005043" data-ask="wa">Открыть WhatsApp</a>
       <a class="btn tg" href="https://t.me/+77064005043" data-ask="tg">Telegram</a>
@@ -102,6 +99,8 @@
   <span>© 2026 GoodOk team</span>
 </div></footer>
 <a class="fab" href="https://wa.me/77064005043?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20GoodOk%20team." aria-label="Написать в WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5l-.6-.4z"/></svg><span>WhatsApp</span></a>
-<script src="сайт.js?v=c1c28b3f"></script>
+<script src="сайт.js?v=91b1a4c2"></script>
+<script src="сцены/сцены.js?v=8a360c10"></script>
+<script src="сцены/движение.js?v=788b5b36"></script>
 </body>
 </html>

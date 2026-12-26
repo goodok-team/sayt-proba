@@ -8,7 +8,7 @@
 <meta name="description" content="Агенты, которые знают свою часть работы и передают её дальше: отчёт магазина, ниша, поставщики, карточка товара. Посмотрите фабрику вживую.">
 <!-- Прототип сайта GoodOk team. Собрано программой собрать-сайт.py — правьте её, а не этот файл. -->
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.САЙТ_ГОТОВ)document.documentElement.classList.remove('js')},4000)</script>
-<link rel="stylesheet" href="сайт.css?v=67d0ea23">
+<link rel="stylesheet" href="сайт.css?v=f34ac6bc">
 <link rel="icon" href="файлы/смелый-визуал/общее/маяк-значок.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#090e19">
@@ -144,7 +144,7 @@
   <div class="road">
     <div class="rv" style="--c:var(--kont)"><span><b>Контент-цех</b>Инфографика карточек и продающие ролики по фотографиям товара: факты собирает один агент, картинки рисует другой, третий проверяет.</span></div>
     <div class="rv" style="--c:var(--prod)"><span><b>Фабрика на данных GoodOk</b>Агенты берут цифры магазина прямо из кабинета, без выгрузок и таблиц.</span></div>
-    <div class="rv" style="--c:var(--codex)"><span><b>Фабрики для других отраслей</b>Та же схема цехов для автосервиса, студии или стройки: отчёты, ответы клиентам, учёт.</span></div>
+    <div class="rv" style="--c:var(--codex)"><span><b>Фабрики для других отраслей</b>Та же схема цехов для автосервиса, фитнес-зала или стройки: отчёты, ответы клиентам, учёт.</span></div>
   </div>
 </div></section>
 
@@ -156,10 +156,12 @@
 <section class="block final" id="svyaz"><div class="wrap rv">
   <h2>Какую работу отдать агентам?</h2>
   <p>Опишите работу, которую сотрудники повторяют каждый день. Покажем, как её можно поручить агентам.</p>
-  <form class="ask" data-proekt="" data-wa="https://wa.me/77064005043" data-tg="https://t.me/+77064005043" onsubmit="return false">
-    <div class="ask-q">Что нужно?</div>
-    <div class="ask-chips"><button type="button">Кабинет для Kaspi</button><button type="button">Разбор магазина</button><button type="button" class="on">ИИ-агенты</button><button type="button">Приложение или бот</button><button type="button">Другое</button></div>
-    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Например: продаю на Kaspi, хочу видеть прибыль по каждому товару"></textarea>
+  <form class="ask" data-proekt="ИИ-фабрика" data-wa="https://wa.me/77064005043" data-tg="https://t.me/+77064005043" onsubmit="return false">
+    
+    <div class="ask-q">Что зацепило? <small>можно отметить несколько</small></div>
+    <div class="ask-chips ask-like"><button type="button" aria-pressed="false">Отчёт магазина</button><button type="button" aria-pressed="false">Разбор ниши</button><button type="button" aria-pressed="false">Поиск поставщиков</button><button type="button" aria-pressed="false">Карточка товара</button><button type="button" aria-pressed="false">Ответы на отзывы</button></div>
+    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Пара слов о вашем деле, если хотите"></textarea>
+    <div class="ask-msg" aria-live="polite"><small>Ваше сообщение</small><p></p></div>
     <div class="acts">
       <a class="btn wa" href="https://wa.me/77064005043" data-ask="wa">Открыть WhatsApp</a>
       <a class="btn tg" href="https://t.me/+77064005043" data-ask="tg">Telegram</a>
@@ -176,6 +178,6 @@
   <span>© 2026 GoodOk team</span>
 </div></footer>
 <a class="fab" href="https://wa.me/77064005043?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20GoodOk%20team." aria-label="Написать в WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5l-.6-.4z"/></svg><span>WhatsApp</span></a>
-<script src="сайт.js?v=c1c28b3f"></script>
+<script src="сайт.js?v=91b1a4c2"></script>
 </body>
 </html>

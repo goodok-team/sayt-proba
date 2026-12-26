@@ -55,20 +55,32 @@ window.САЙТ_ГОТОВ=1; // знак для запасного таймер
 
   // 5. Конструктор заявки: тема + пара слов → мессенджер с готовым текстом.
   document.querySelectorAll('form.ask').forEach(f=>{
-    const чипы=f.querySelectorAll('.ask-chips button'), поле=f.querySelector('textarea');
+    const чипы=f.querySelectorAll('.ask-chips:not(.ask-like) button'), любо=f.querySelectorAll('.ask-like button'), письмо=f.querySelector('.ask-msg p'), поле=f.querySelector('textarea');
     чипы.forEach(b=>b.addEventListener('click',()=>{
       const было=b.classList.contains('on');
       чипы.forEach(x=>x.classList.remove('on'));
       if(!было) b.classList.add('on');
+      показать();
     }));
+    // «Что зацепило» — можно отметить несколько
+    любо.forEach(b=>b.addEventListener('click',()=>{ b.setAttribute('aria-pressed',b.classList.toggle('on')); показать(); }));
+    поле.addEventListener('input',()=>показать());
     const текст=()=>{
-      const тема=f.querySelector('.ask-chips .on'), строки=['Здравствуйте! Пишу с сайта GoodOk team.'];
+      const проект=f.dataset.proekt, тема=f.querySelector('.ask-chips:not(.ask-like) .on');
+      const строки=[проект?'Здравствуйте! Пишу с сайта GoodOk team, смотрю проект «'+проект+'».':'Здравствуйте! Пишу с сайта GoodOk team.'];
       if(тема) строки.push('Нужно: '+тема.textContent+'.');
-      if(f.dataset.proekt) строки.push('Похоже на ваш проект «'+f.dataset.proekt+'».');
+      const что=[...любо].filter(b=>b.classList.contains('on')).map(b=>b.textContent.replace(/^[А-ЯЁ](?=[а-яё ])/,б=>б.toLowerCase()));
+      if(что.length) строки.push('Зацепило: '+что.join(', ')+'.');
       const своё=поле.value.trim();
       if(своё) строки.push(своё);
+      if(проект&&!своё&&!тема) строки.push('Хочу обсудить похожее для себя.');
       return строки.join('\n');
     };
+    const показать=()=>{ if(письмо) письмо.textContent=текст(); };
+    показать();
+    // круглая кнопка WhatsApp на странице проекта открывает то же сообщение
+    const круг=document.querySelector('.fab');
+    if(круг&&f.dataset.proekt) круг.addEventListener('click',()=>{ круг.href=f.dataset.wa+'?text='+encodeURIComponent(текст()); });
     f.querySelectorAll('[data-ask]').forEach(a=>a.addEventListener('click',e=>{
       const т=encodeURIComponent(текст());
       if(a.dataset.ask==='wa'){ a.href=f.dataset.wa+'?text='+т; }
@@ -88,7 +100,7 @@ window.САЙТ_ГОТОВ=1; // знак для запасного таймер
 
   // 5а. Кнопка с темой («Бесплатный разбор магазина»): сразу отмечает её в форме заявки.
   document.querySelectorAll('a[data-tema]').forEach(a=>a.addEventListener('click',()=>{
-    document.querySelectorAll('form.ask .ask-chips button').forEach(b=>b.classList.toggle('on',b.textContent===a.dataset.tema));
+    document.querySelectorAll('form.ask .ask-chips:not(.ask-like) button').forEach(b=>{ if(b.classList.contains('on')!==(b.textContent===a.dataset.tema)) b.click(); });
   }));
 
   // 6. Живая лента: по очереди показывает, что делает каждый работающий агент демо-фабрики.

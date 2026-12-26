@@ -8,7 +8,8 @@
 <meta name="description" content="Интернет-магазин одежды для фигурного катания: каталог, корзина, заказы и кабинет продавца на своём сервере.">
 <!-- Прототип сайта GoodOk team. Собрано программой собрать-сайт.py — правьте её, а не этот файл. -->
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.САЙТ_ГОТОВ)document.documentElement.classList.remove('js')},4000)</script>
-<link rel="stylesheet" href="сайт.css?v=67d0ea23">
+<link rel="stylesheet" href="сайт.css?v=f34ac6bc">
+<link rel="stylesheet" href="сцены/сцены.css?v=390219c7">
 <link rel="icon" href="файлы/смелый-визуал/общее/маяк-значок.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#090e19">
@@ -43,11 +44,7 @@
     <div class="chips"><span class="chip">Next.js</span><span class="chip">React</span><span class="chip">PostgreSQL</span><span class="chip">Telegram</span></div>
     
   </div>
-  <div class="rv"><div class="mock" style="--c:#e76f9a">
-  <div class="mh">Каталог · платья для выступлений <small>корзина · 2</small></div>
-  <div class="tiles"><div class="tile"><div class="sw"></div>Модель A<br><b>38 900 ₸</b></div><div class="tile"><div class="sw" style="--c:#5fb3f9"></div>Модель B<br><b>42 500 ₸</b></div><div class="tile"><div class="sw" style="--c:#2ec4b6"></div>Модель C<br><b>29 900 ₸</b></div></div>
-  <div class="row ok" style="margin-top:10px"><span>Новый заказ · уведомление продавцу</span><span class="g">Telegram</span></div>
-  <div class="cap">макет, демо-данные</div></div></div>
+  <div class="scard odna" style="--c:var(--kart)" data-scena="vemci"><div class="scena"><div class="plan"><img loading="lazy" decoding="async" src="сцены/vemci.webp?v=14" alt="Магазин у ледового катка, на мониторе каталог костюмов"><div class="ekran" style="--x:58.594%;--y:18.750%;--w:38.737%;--h:50.684%"><div class="ek kat"><div class="sh"><span>Костюмы для катания</span><small><span class="korz">Корзина: 0</span></small></div><div class="tov"><div class="skr"><i style="--n:0"></i><b>38 900 ₸</b></div><div class="skr"><i style="--n:1"></i><b>42 500 ₸</b></div><div class="skr"><i style="--n:2"></i><b>29 900 ₸</b></div></div><div class="kn">Оформить заказ</div><div class="push"><b>Продавцу в Telegram</b>Новый заказ на 38 900 ₸</div></div></div></div></div></div>
 </section>
 </main>
 
@@ -81,9 +78,11 @@
   <h2>Нужно что-то похожее на «VemciIce»?</h2>
   <p>Расскажите, как сейчас устроена работа. Скажем, что можно взять из готового, а что сделать под вас.</p>
   <form class="ask" data-proekt="VemciIce" data-wa="https://wa.me/77064005043" data-tg="https://t.me/+77064005043" onsubmit="return false">
-    <div class="ask-q">Что нужно?</div>
-    <div class="ask-chips"><button type="button">Кабинет для Kaspi</button><button type="button">Разбор магазина</button><button type="button">ИИ-агенты</button><button type="button" class="on">Приложение или бот</button><button type="button">Другое</button></div>
-    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Например: продаю на Kaspi, хочу видеть прибыль по каждому товару"></textarea>
+    
+    <div class="ask-q">Что зацепило? <small>можно отметить несколько</small></div>
+    <div class="ask-chips ask-like"><button type="button" aria-pressed="false">Каталог</button><button type="button" aria-pressed="false">Проверка цены и остатка</button><button type="button" aria-pressed="false">Уведомление продавцу</button><button type="button" aria-pressed="false">Кабинет продавца</button></div>
+    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Пара слов о вашем деле, если хотите"></textarea>
+    <div class="ask-msg" aria-live="polite"><small>Ваше сообщение</small><p></p></div>
     <div class="acts">
       <a class="btn wa" href="https://wa.me/77064005043" data-ask="wa">Открыть WhatsApp</a>
       <a class="btn tg" href="https://t.me/+77064005043" data-ask="tg">Telegram</a>
@@ -100,6 +99,8 @@
   <span>© 2026 GoodOk team</span>
 </div></footer>
 <a class="fab" href="https://wa.me/77064005043?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20GoodOk%20team." aria-label="Написать в WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5l-.6-.4z"/></svg><span>WhatsApp</span></a>
-<script src="сайт.js?v=c1c28b3f"></script>
+<script src="сайт.js?v=91b1a4c2"></script>
+<script src="сцены/сцены.js?v=8a360c10"></script>
+<script src="сцены/движение.js?v=788b5b36"></script>
 </body>
 </html>

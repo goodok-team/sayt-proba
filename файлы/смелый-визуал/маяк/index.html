@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoodOk team — «Полёт от маяка» · живая раскадровка</title>
+<style>
+  :root{
+    --ночь:#0b0805; --янтарь:#ffb347; --акцент:#ff9a1f; --крем:#fdf9ed; --мята:#6ffaca;
+    --текст:#f6ead6; --тускло:rgba(246,234,214,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--ночь)}
+  body{color:var(--текст);font:16px/1.4 "Montserrat","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  /* Длина страницы задаётся скриптом: сумма весов сцен × высота экрана */
+  #дорожка{position:relative}
+  #сцена{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ночь)}
+  .слой{position:absolute;inset:0;opacity:0;will-change:opacity,transform;pointer-events:none}
+  .слой.видно{pointer-events:auto}
+  img.пикс{image-rendering:pixelated}
+  .заглушка{position:absolute;padding:.35em .7em;border:1px dashed rgba(255,179,71,.6);border-radius:6px;
+    font-size:12px;color:var(--янтарь);background:rgba(0,0,0,.45);letter-spacing:.02em}
+
+  /* Общий янтарный «воздух»: туман и зерно поверх всего */
+  #туман{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 110%,rgba(255,150,40,.22),transparent 60%),
+               radial-gradient(80% 60% at 50% -10%,rgba(255,170,80,.10),transparent 70%);mix-blend-mode:screen}
+  #виньетка{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 22vmin rgba(0,0,0,.85)}
+
+  /* Луч маяка — один на весь фильм */
+  #луч{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+
+  /* Подписи по словам */
+  #подпись{position:absolute;left:0;right:0;top:12%;padding:0 6vw;text-align:center;pointer-events:none;
+    font-weight:800;font-size:clamp(22px,3.6vw,52px);line-height:1.12;letter-spacing:-.01em;
+    text-shadow:0 2px 18px rgba(0,0,0,.8)}
+  #подпись.внизу{top:auto;bottom:16%}
+  #подпись .с{display:inline-block;opacity:0;transform:translateY(.35em);transition:opacity .25s,transform .25s}
+  #подпись .с.есть{opacity:1;transform:none}
+  #подпись .акц{color:var(--акцент)}
+  #подпись small,#подпись small.с{display:block;margin-top:.6em;font-weight:500;font-size:.42em;color:var(--тускло);letter-spacing:0}
+
+  /* Часы ночи */
+  #часы{position:absolute;top:18px;left:20px;font:700 15px/1 ui-monospace,Menlo,monospace;color:var(--янтарь);
+    padding:.45em .6em;border:1px solid rgba(255,179,71,.35);border-radius:6px;background:rgba(0,0,0,.35);z-index:5}
+  /* WhatsApp — всегда под рукой */
+  #ватсап{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;align-items:center;gap:.5em;
+    padding:.8em 1.1em;border-radius:999px;background:#1faa59;color:#fff;font-weight:700;font-size:15px;
+    text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .2s}
+  #ватсап.большой{transform:scale(1.15)}
+  /* Панель раскадровки (только для обсуждения) */
+  #пульт{position:fixed;left:12px;bottom:12px;z-index:21;max-width:min(560px,calc(100vw - 24px));
+    font:12px/1.35 ui-monospace,Menlo,monospace;background:rgba(10,8,6,.86);border:1px solid rgba(255,179,71,.3);
+    border-radius:8px;padding:8px 10px;color:var(--текст)}
+  #пульт b{color:var(--янтарь)}
+  #пульт .эп{display:flex;gap:4px;margin-top:6px}
+  #пульт .эп i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+  #пульт .эп i span{position:absolute;inset:0;background:var(--янтарь);transform-origin:left;transform:scaleX(0)}
+  #пульт .кнопки{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+  #пульт button{font:inherit;background:none;border:1px solid rgba(255,179,71,.35);color:var(--текст);border-radius:4px;
+    padding:1px 6px;cursor:pointer}
+  #пульт button.тек{background:var(--янтарь);color:#000}
+  #пульт .свернуть{float:right}
+  #пульт.свёрнут .тело{display:none}
+  @media (max-width:640px){
+    #подпись{top:9%;font-size:clamp(20px,6.4vw,30px)}
+    #подпись.внизу{bottom:20%}
+    #ватсап{right:12px;bottom:12px;padding:.7em .9em;font-size:14px}
+    #пульт{left:8px;bottom:8px;max-width:calc(100vw - 150px)}
+  }
+
+  /* ===== Сцены ===== */
+  /* 1 · экран входа GoodOk (правка команды 24.12: без полей логина) → нырок в лампу маяка */
+  .вход{position:absolute;inset:0;overflow:hidden;background:#001226}
+  .вход img{position:absolute;max-width:none;will-change:transform,filter}
+  .вход .свет{position:absolute;width:40vmax;height:40vmax;margin:-20vmax 0 0 -20vmax;border-radius:50%;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(255,236,200,.9),rgba(255,190,100,.35) 45%,rgba(255,170,70,0))}
+  .вход canvas{position:absolute;inset:0;width:100%;height:100%}
+  .вход .вспышка{position:absolute;inset:0;opacity:0;pointer-events:none;
+    background:radial-gradient(circle at var(--лx,50%) var(--лy,21%),#fff4dc,#ffc477 40%,#3b220c)}
+  /* Кадры Codex 1920×1080: слой размером с исходник, растягивается скриптом «на весь экран с обрезкой».
+     Поэтому экраны монитора и телефона задаются прямо координатами из ОТЧЁТ-Codex (общее/кадры-2/). */
+  .кадр{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+  .кадр>img.фон{position:absolute;inset:0;width:100%;height:100%}
+  /* 5 и 11 · экран монитора: углы (508,245)–(1402,706) */
+  .монэк{position:absolute;left:508px;top:245px;width:894px;height:461px;overflow:hidden;background:#04070b}
+  .монэк .мзнак{position:absolute;left:4%;top:50%;width:36%;transform:translateY(-50%);filter:drop-shadow(0 0 26px rgba(111,250,202,.6))}
+  .запуск{position:absolute;left:45%;right:3%;top:11%;font:600 25px/1.6 ui-monospace,Menlo,monospace;color:#d9efe7}
+  .запуск div{opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
+  .запуск div.есть{opacity:1;transform:none}
+  .запуск b{color:#6ffaca}
+  .док{position:absolute;inset:0;background:#f4ede0;color:#2a2118;padding:26px 34px;font:500 23px/1.5 system-ui,sans-serif}
+  .док h4{font-size:29px;margin:0 0 8px}
+  .док .стр{opacity:0;transform:translateX(14px);transition:opacity .25s,transform .25s}
+  .док .стр.есть{opacity:1;transform:none}
+  .док .ок{color:#1d8a4a;font-weight:800} .док .вам{color:#c2610c;font-weight:800}
+  .док .низ{position:absolute;left:34px;right:34px;bottom:18px;font-size:20px;color:#7a6a55}
+  /* 12 · экран телефона на тумбочке: 4 угла, наклон — через matrix3d */
+  .телэк{position:absolute;left:0;top:0;width:300px;height:640px;transform-origin:0 0;border-radius:36px;overflow:hidden;
+    background:linear-gradient(#17110c,#3a2614);color:#fff;font-family:system-ui,sans-serif}
+  .телэк .время{text-align:center;margin-top:64px;font:300 74px/1 system-ui,sans-serif}
+  .телэк .дата{text-align:center;font-size:15px;opacity:.7;margin-top:6px}
+  .уведомление{margin:34px 12px 0;padding:12px 14px;border-radius:18px;background:rgba(255,248,235,.94);color:#222;font-size:13px;
+    line-height:1.35;opacity:0}
+  .уведомление .шапка{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#6b5d4d;margin-bottom:5px}
+  .уведомление .шапка img{width:22px;height:22px;border-radius:6px;background:#001226;padding:2px}
+  .уведомление .шапка span{margin-left:auto}
+  .уведомление b{display:block;font-size:14px;margin-bottom:2px}
+  /* 14–15 · комната внутри маяка: город сжимается в круглое окно (центр 960,385, овал 580×470) */
+  /* старые самодельные человечки и знак: !important — ниже в файле стоит .внутри-маяка .двое{display:flex} */
+  .внутри-маяка>.знак,.внутри-маяка>.двое,.старое{display:none!important}
+  .городОкно{position:absolute;object-fit:cover}
+  .двое-спр{position:absolute;left:708px;top:535px;width:503px;height:425px}
+  /* 6–7 и 8–9 · живые готовые продукты; клики не ловят, чтобы прокрутка шла по фильму */
+  .живой{background:#000}
+  .живой iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  /* 2 и 13 · небо */
+  .небо{position:absolute;inset:0;background:linear-gradient(#050302,#1a0f06 55%,#3b220c)}
+  .звёзды{position:absolute;inset:0}
+  /* 3–4 · город */
+  .город{position:absolute;left:0;top:0;transform-origin:50.36% 57.04%}
+  .город .план{position:absolute;max-width:none}
+  .цель{position:absolute;width:14px;height:14px;border-radius:50%;background:#ffd27a;box-shadow:0 0 30px 12px rgba(255,190,90,.7)}
+  /* 5 · окно */
+  .окно{position:absolute;inset:-4%;background-size:cover;background-position:62% 42%;
+    filter:sepia(.85) saturate(1.5) hue-rotate(-10deg) brightness(.8)}
+  .человек{position:absolute;left:50%;top:56%;height:26vh;transform:translate(-50%,-50%)}
+  /* 6–7, 10–11 · офис */
+  .офис{position:absolute;inset:0;background:
+     linear-gradient(#1a1009 0 58%,#2a1a0d 58% 100%);}
+  .офис .окна-офиса{position:absolute;left:6%;right:6%;top:8%;height:30%;display:flex;gap:2%}
+  .офис .окна-офиса i{flex:1;border:4px solid #3a2614;background:linear-gradient(#0a0604,#2a160a)}
+  .ряд{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:4vw}
+  .ряд img{height:min(15vh,120px)}
+  .задача{position:absolute;padding:.5em .75em;border-radius:8px;font-size:clamp(11px,1.15vw,14px);font-weight:600;
+    background:rgba(30,20,10,.9);border:1px solid rgba(255,179,71,.35);white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+  .задача.сквозная{border-color:var(--акцент);background:rgba(60,34,10,.95)}
+  .задача .ик{margin-right:.4em}
+  .задача.фон{opacity:.45;font-weight:500}
+  .табло{position:absolute;right:6%;top:42%;font:700 clamp(18px,2.4vw,30px) ui-monospace,Menlo,monospace;color:var(--янтарь);
+    padding:.2em .4em;background:#000;border:2px solid #3a2614}
+  .главный{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);text-align:center}
+  .главный .стопка{display:flex;flex-direction:column-reverse;align-items:center;margin-bottom:6px}
+  .главный .стопка i{display:block;width:84px;height:9px;margin-top:-3px;background:var(--крем);border:1px solid #c9b98f;
+    opacity:0;transform:translateY(-30px)}
+  .главный .ярлык{font-size:12px;color:var(--янтарь)}
+  /* 8–9 · экран компьютера и электросхема */
+  .схема{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,#1d1208,#080503)}
+  .схема svg{position:absolute;left:3%;top:24%;width:94%;height:72%}
+  @media (max-width:640px){ .схема svg{left:2%;width:96%;top:20%;height:72%} .схема .узел text{font-size:17px} .схема .сценарий{font-size:17px} }
+  .схема .пров{stroke:#4a3219;stroke-width:3;fill:none}
+  .схема .пров.ток{stroke:var(--янтарь);stroke-dasharray:10 8;filter:drop-shadow(0 0 4px #ffb347)}
+  .схема .узел rect{fill:#1c130a;stroke:#5a3c1d;stroke-width:2}
+  .схема .узел.вкл rect{stroke:var(--янтарь);fill:#3a230d}
+  .схема .узел text{fill:var(--текст);font:600 13px Montserrat,Arial,sans-serif}
+  .схема .сценарий{fill:var(--тускло);font:700 13px Montserrat,Arial,sans-serif}
+  .схема .сценарий.вкл{fill:var(--акцент)}
+  /* 12 · телефон на полочке */
+  .реал{position:absolute;inset:0;background:radial-gradient(60% 50% at 40% 40%,#3b2410,#0b0805 75%)}
+  .полка{position:absolute;left:8%;right:8%;top:84%;height:4%;background:linear-gradient(#5a3a1c,#2a1a0c);box-shadow:0 20px 40px rgba(0,0,0,.6)}
+  .телефон{position:absolute;left:50%;top:62%;width:min(40vw,210px);aspect-ratio:9/19;transform:translate(-50%,-50%) rotate(-8deg);
+    background:#111;border-radius:28px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.7)}
+  .телефон .эк{width:100%;height:100%;border-radius:18px;background:#f4ede0;color:#222;padding:14px 12px;font-size:11px;overflow:hidden}
+  .телефон h4{font-size:14px;margin-bottom:2px}
+  .телефон .стр{display:flex;gap:6px;padding:5px 0;border-bottom:1px solid #e2d6c0;opacity:0;transform:translateX(12px);transition:.3s}
+  .телефон .стр.есть{opacity:1;transform:none}
+  .телефон .ок{color:#1d8a4a;font-weight:800}
+  .телефон .вам{color:#c2610c;font-weight:800}
+  .пятно{position:absolute;left:30%;top:10%;width:60%;height:70%;background:linear-gradient(115deg,transparent 30%,rgba(255,220,160,.18) 45%,transparent 60%)}
+  /* 14–15 · маяк */
+  .внутри-маяка{position:absolute;inset:0;background:radial-gradient(55% 50% at 50% 60%,#3a230e,#0b0805 75%)}
+  .внутри-маяка .двое{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);display:flex;gap:4vw;align-items:flex-end}
+  .внутри-маяка .двое img{height:min(22vh,170px)}
+  .внутри-маяка .роль{text-align:center;font-size:12px;color:var(--тускло);margin-top:6px}
+  .внутри-маяка .знак{position:absolute;left:50%;top:30%;width:min(30vw,260px);transform:translateX(-50%);opacity:.9}
+  .финал-кнопка{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);padding:1em 1.6em;border-radius:999px;
+    background:var(--акцент);color:#1a0d00;font-weight:800;text-decoration:none;font-size:clamp(15px,1.6vw,19px);
+    box-shadow:0 0 40px rgba(255,154,31,.5)}
+  @media (prefers-reduced-motion:reduce){ #подпись .с{transition:none} }
+  /* Телефон — в конце, чтобы перебить основные правила сцен выше */
+  @media (max-width:640px){
+    .телефон{width:min(62vw,240px)} .телефон .эк{font-size:9.5px;padding:10px 9px} .телефон h4{font-size:12px}
+    .заглушка{top:auto!important;bottom:84px;left:8px!important;right:8px;font-size:10px}
+  }
+  @media (max-width:640px){
+    .финал-кнопка{bottom:auto;top:23%}   /* на телефоне кнопка не закрывает двоих */
+    .живой iframe{top:18%;height:82%}    /* офис и схема начинаются под заголовком сцены — он не закрывает текущий шаг */
+  }
+  /* встроен в главную сайта: пульт, своя кнопка WhatsApp и финальная кнопка — у главной */
+  .встроен #пульт,.встроен #ватсап,.встроен .финал-кнопка{display:none!important}
+  .встроен #часы{top:82px}                          /* под прозрачной шапкой сайта (64 px) */
+  @media (max-width:640px){ .встроен .живой iframe{height:calc(82% - 60px)}   /* снизу — «Пропустить» и часы, не закрывать панель шага */
+    .встроен #подпись{top:max(9%,76px)} .встроен #часы{top:auto;left:auto;right:12px;bottom:16px} }  /* на телефоне — в правый нижний угол: сверху мешал заголовку */
+</style>
+</head>
+<body>
+<div id="дорожка">
+  <div id="сцена">
+
+    <!-- 1 · Экран входа app.goodok.kz без полей → камера ныряет в лампу маяка, как сквозь листок (образец команды 24.12) -->
+    <div class="слой" data-с="1">
+      <div class="вход" id="вход">
+        <img id="входАрт" src="../общее/вход-арт.webp" width="1672" height="941" alt="Экран входа GoodOk: маяк над морем точек">
+        <div class="свет" id="входСвет"></div>
+        <canvas id="шлейфы"></canvas>
+        <div class="вспышка" id="вспышка"></div>
+      </div>
+    </div>
+
+    <!-- 2 · Подъём в небо / 13 · обратно в небо -->
+    <div class="слой" data-с="2 13">
+      <div class="небо"></div><canvas class="звёзды"></canvas>
+    </div>
+
+    <!-- 3–4 · Город сверху, луч ведёт к дому -->
+    <div class="слой" data-с="3 4">
+      <!-- Эталон Codex 24.12: кадр 1920×1080, три плана по 2000×1160 (запас 40 px со всех сторон) -->
+      <div class="город" id="город">
+        <img class="план" data-глуб=".15" data-src="../общее/план-небо.webp" alt="">
+        <img class="план" data-глуб=".5"  data-src="../общее/план-город.webp" alt="">
+        <img class="план" data-глуб="1"   data-src="../общее/план-ближний.webp" alt="">
+        <div class="цель" style="left:50.36%;top:57.04%"></div>
+      </div>
+    </div>
+
+    <!-- 5 · Окно и человечек -->
+    <!-- 5 · Правка команды 2: окно крупно, на компьютере маяк запускает агентов → камера ныряет в монитор, в офис -->
+    <div class="слой" data-с="5">
+      <div class="кадр" id="к5"><img class="фон" data-src="../общее/кадры-2/окно-крупно.webp" alt="Окно ночью: компьютер на столе">
+        <div class="монэк"><img class="мзнак" id="мзнак" src="../общее/маяк.svg" alt="Маяк GoodOk"><div class="запуск" id="запуск"></div></div>
+      </div>
+    </div>
+    <!-- 11 · Правка команды 5 (часть 1): 06:00 — отчёты собираются на компьютере -->
+    <div class="слой" data-с="11">
+      <div class="кадр" id="к11"><img class="фон" data-src="../общее/кадры-2/окно-крупно.webp" alt="">
+        <div class="монэк"><div class="док" id="док"></div></div>
+      </div>
+    </div>
+
+    <!-- 6, 7, 10, 11 · ОфИИс -->
+    <div class="слой" data-с="0"><!-- старый самодельный офис: больше не показывается (правка команды 3), код сцен его ещё трогает -->
+      <div class="офис">
+        <div class="окна-офиса"><i></i><i></i><i></i><i></i></div>
+        <div class="ряд" style="top:44%">
+          <img class="пикс" data-старое="../codex/офис/сотрудник-04.png" alt="">
+          <img class="пикс" data-старое="../codex/офис/сотрудник-06.png" alt="">
+          <img class="пикс" data-старое="../codex/офис/шкаф.png" alt="">
+          <img class="пикс" data-старое="../codex/офис/сотрудник-08.png" alt="">
+        </div>
+        <div class="ряд" style="top:66%">
+          <img class="пикс" data-старое="../codex/офис/растение.png" alt="">
+          <img class="пикс" data-старое="../claude/спрайты/сотрудник-03.png" alt="">
+          <img class="пикс" data-старое="../codex/офис/отдых-кофе.png" alt="">
+          <img class="пикс" data-старое="../claude/спрайты/сотрудник-05.png" alt="">
+        </div>
+        <div class="табло">00:15</div>
+        <div class="главный"><div class="стопка"></div><div class="ярлык">стол главного ИИ</div></div>
+        <div id="задачи"></div>
+      </div>
+    </div>
+
+    <!-- 8–9 · Компьютер → электросхема -->
+    <div class="слой" data-с="8 9">
+      <div class="схема"><svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" id="схема"></svg></div>
+    </div>
+
+    <!-- 12 · Телефон на полочке, реальный мир -->
+    <!-- Правки команды 3 и 4 (24.12): готовые продукты как есть, поверх прежних самодельных слоёв.
+         Офис — копия ОфИИса демо-Фабрики (офис/), схема — мозг-5 без бренда и имён (схема/, очистил Codex). -->
+    <div class="слой живой" data-с="6 7 10"><iframe data-src="офис/index.html?v=6#офис/0-0" title="ОфИИс — ИИ-агенты за работой" loading="eager"></iframe></div>
+    <div class="слой живой" data-с="8 9"><iframe data-src="схема/index.html?v=7" title="Схема агентов — ток по проводам" loading="eager"></iframe></div>
+
+    <!-- 12 · Правка команды 5 (часть 2): тумбочка чуть сверху, на телефоне уведомление от «Гудка» -->
+    <div class="слой" data-с="12">
+      <div class="старое"><div class="телефон"><div class="эк" id="отчёт"></div></div></div>
+      <div class="кадр" id="к12"><img class="фон" data-src="../общее/кадры-2/тумбочка.webp" alt="Тумбочка у кровати, на ней телефон">
+        <div class="телэк" id="телэк">
+          <div class="время">06:00</div><div class="дата">утро после ночной смены</div>
+          <div class="уведомление" id="увед1"><div class="шапка"><img src="../общее/маяк.svg" alt="">Гудок · GoodOk team<span>сейчас</span></div>
+            <b>Отчёт ночной смены готов</b>Прибыль за сутки — 182 400 ₸. 2 решения ждут вас.</div>
+          <div class="уведомление" id="увед2"><div class="шапка"><img src="../общее/маяк.svg" alt="">Гудок · GoodOk team<span>сейчас</span></div>
+            <b>Черновик заказа готов</b>«Пуховик, р. M» кончится через 6 дней. Подтвердить?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14–15 · Назад в маяк, двое -->
+    <div class="слой" data-с="14 15">
+      <div class="внутри-маяка">
+        <!-- Правка команды 6: двое продажников сервиса в комнате внутри маяка; город сжимается в круглое окно (решение команды) -->
+        <div class="кадр" id="к14"><img class="фон" id="комната" data-src="../общее/кадры-2/комната-маяка.webp" alt="Комната внутри маяка">
+          <img class="городОкно" id="городОкно" data-src="../общее/город-сверху.webp" alt="">
+          <img class="двое-спр пикс" id="двоеСпр" data-src="../общее/кадры-2/двое.webp" alt="Двое из команды GoodOk"></div>
+        <img class="знак" src="../общее/маяк.svg" alt="">
+        <div class="двое">
+          <div><img class="пикс" data-старое="../claude/спрайты/сотрудник-10.png" alt=""><div class="роль">идеи и задачи</div></div>
+          <div><img class="пикс" data-старое="../claude/спрайты/сотрудник-12.png" alt=""><div class="роль">сервер и код</div></div>
+        </div>
+        <a class="финал-кнопка" href="#" data-ватсап>Хочу так же — написать в WhatsApp</a>
+      </div>
+    </div>
+
+    <div id="туман"></div>
+    <svg id="луч" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="лучГрад" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/>
+          <stop offset=".35" stop-color="#ffc56b" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="лучРазмыть" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <polygon id="лучФигура" fill="url(#лучГрад)" filter="url(#лучРазмыть)" points=""/>
+    </svg>
+    <div id="виньетка"></div>
+    <div id="подпись"></div>
+    <div id="часы">23:47</div>
+  </div>
+</div>
+
+<a id="ватсап" href="#" data-ватсап>💬 WhatsApp</a>
+
+<div id="пульт" class="">
+  <button class="свернуть" title="свернуть">–</button>
+  <div><b>Раскадровка</b> · сцена <b id="пНомер">1</b>/15 · <span id="пИмя"></span> · p=<span id="пП">0</span></div>
+  <div class="тело">
+    <div class="эп" id="пЭп"></div>
+    <div class="кнопки" id="пКнопки"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ===== Данные фильма =====
+const ВАТСАП = 'https://wa.me/77064005043?text=' + encodeURIComponent('Здравствуйте! Пишу с сайта GoodOk team.');
+
+// Эпизоды по совету Codex: 15 сцен команды едут пятью непрерывными кусками.
+const ЭПИЗОДЫ = ['От экрана к дому', 'Офис', 'Схема и перемотка', 'Утро и телефон', 'Назад в маяк'];
+
+// вес — длина сцены в экранах прокрутки; *слово* — оранжевый акцент
+const СЦЕНЫ = [
+  {н:1,  эп:0, вес:1.3, имя:'Экран входа, нырок',     текст:'*Системы,* которые работают, пока вы *спите*', мелко:'GoodOk team · Караганда'},
+  {н:2,  эп:0, вес:0.7, имя:'Подъём в небо',       текст:'Город *засыпает.*'},
+  {н:3,  эп:0, вес:0.8, имя:'Караганда сверху',    текст:'Но в одном окне ещё *горит свет.*'},
+  {н:4,  эп:0, вес:1.0, имя:'Луч ведёт к дому',    текст:'Маяк *находит* тех, кто работает за полночь.'},
+  {н:5,  эп:1, вес:0.8, имя:'Человечек в окне',    текст:'23:47. Завтра — снова *таблицы.*', низ:true},
+  {н:6,  эп:1, вес:0.9, имя:'Офис и агенты',       текст:'Отдайте их *агентам.*'},
+  {н:7,  эп:1, вес:1.5, имя:'Много задач',         текст:'Не один отчёт — *вся рутина* сразу.'},
+  {н:8,  эп:1, вес:0.6, имя:'Наезд на компьютер',  текст:'У каждой задачи — свой *сценарий.*'},
+  {н:9,  эп:2, вес:1.5, имя:'Электросхема',        текст:'Одни агенты *собирают,* другие *проверяют.*'},
+  {н:10, эп:2, вес:0.8, имя:'Перемотка ночи',      текст:'Ночь проходит *за минуту.*'},
+  {н:11, эп:3, вес:0.8, имя:'6:00, отчёты у ИИ',   текст:'06:00. Всё *готово.*'},
+  {н:12, эп:3, вес:1.5, имя:'Телефон на полочке',  текст:'Отчёт уже *на телефоне.*', мелко:'Что сделано за ночь — и что решить вам.', низ:true},
+  {н:13, эп:4, вес:0.6, имя:'Улетаем в небо',      текст:'Пока вы *спали* —'},
+  {н:14, эп:4, вес:0.8, имя:'Назад в маяк',        текст:'мы *держим курс* на рост.'},
+  {н:15, эп:4, вес:1.3, имя:'Двое в маяке',        текст:'Это мы. *Напишите* — сделаем так же для вас.'},
+];
+
+// Сквозные задачи: решение команды 24.12 — «все перечисленные» (3 из ТЗ + 3 из черновика команды).
+// «Посчитать прибыль» и «прибыль за сегодня» — одно и то же, слиты в одну строку. Цифры — демо.
+const СКВОЗНЫЕ = [
+  {ик:'📊', кратко:'Посчитать прибыль',    итог:'Прибыль за сутки: 182 400 ₸', вам:false},
+  {ик:'🧾', кратко:'Обработать накладные', итог:'14 накладных внесены, 2 с ошибкой', вам:true},
+  {ик:'🔎', кратко:'Найти поставщика',     итог:'3 поставщика, лучший на 11% дешевле', вам:true},
+  {ик:'📦', кратко:'Остатки',              итог:'«Пуховик, р. M» кончится через 6 дней — черновик заказа готов', вам:false},
+  {ик:'🏷️', кратко:'Цена конкурента',      итог:'Конкурент снизил чайник до 18 490 ₸ — граница прибыли держится', вам:false},
+];
+const ФОНОВЫЕ = ['Ответить на отзывы','Сверить рекламу','Обновить цены','Проверить карточки','Напомнить о поставке',
+  'Собрать заказы','Сверить кассу','Найти брак','Проверить доставку','Сводка для бухгалтера'];
+
+// ===== Разметка прокрутки =====
+const ВСЕГО = СЦЕНЫ.reduce((s,x)=>s+x.вес,0);
+let нач=0; for(const с of СЦЕНЫ){ с.от=нач/ВСЕГО; нач+=с.вес; с.до=нач/ВСЕГО; }
+const дорожка=document.getElementById('дорожка');
+function длина(){ if(!document.documentElement.classList.contains('встроен')) дорожка.style.height=(ВСЕГО*100+100)+'vh'; }
+длина();
+
+const слои=[...document.querySelectorAll('.слой')].map(el=>({el, сцены:el.dataset.с.split(' ').map(Number)}));
+document.querySelectorAll('[data-ватсап]').forEach(a=>{a.href=ВАТСАП;a.target='_blank';a.rel='noopener'});
+
+// ===== Помощники =====
+const огр=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const плавно=t=>t*t*(3-2*t);
+const смесь=(a,b,t)=>a+(b-a)*t;
+const $=(s,r=document)=>r.querySelector(s);
+
+// ===== Подписи по словам =====
+const подпись=$('#подпись'); let текущийТекст=-1;
+function показатьТекст(с){
+  if(текущийТекст===с.н) return; текущийТекст=с.н;
+  const слова=с.текст.split(' ').map(w=>{
+    const чисто=w.replace(/\*/g,'');
+    return `<span class="с${/\*/.test(w)?' акц':''}">${чисто}</span>`;
+  }).join(' ');
+  подпись.innerHTML=слова+(с.мелко?`<small class="с">${с.мелко}</small>`:'');
+  подпись.classList.toggle('внизу',!!с.низ);
+}
+function раскрытьСлова(t){ // t 0..1 внутри сцены: слова появляются в первой половине
+  const сл=подпись.querySelectorAll('.с'); const n=сл.length;
+  сл.forEach((s,i)=>s.classList.toggle('есть', t> (i/(n+1))*0.55));
+}
+
+// ===== Часы: 23:47 → 02:10 медленно, сцена 10 — перемотка до 05:58, сцена 11 — 06:00 =====
+const часы=$('#часы'), табло=$('.табло');
+function времяПо(p){
+  const с10=СЦЕНЫ[9], с11=СЦЕНЫ[10];
+  let мин;
+  if(p<с10.от) мин=смесь(23*60+47, 26*60+10, p/с10.от);
+  else if(p<с10.до) мин=смесь(26*60+10, 29*60+58, плавно((p-с10.от)/(с10.до-с10.от)));
+  else мин=30*60;
+  мин=Math.floor(мин)%(24*60);
+  return String(Math.floor(мин/60)).padStart(2,'0')+':'+String(мин%60).padStart(2,'0');
+}
+
+// ===== Луч =====
+const лучФ=$('#лучФигура'), лучSvg=$('#луч');
+// из точки (x,y) в долях экрана, угол в градусах, длина и ширина конца в долях ширины
+function луч(x,y,угол,длина,ширина,сила){
+  const W=innerWidth,H=innerHeight; лучSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(сила<=0.01){лучФ.setAttribute('points','');return;}
+  const a=угол*Math.PI/180, L=длина*W, w=ширина*W/2;
+  const x0=x*W,y0=y*H, x1=x0+Math.cos(a)*L, y1=y0+Math.sin(a)*L;
+  const nx=-Math.sin(a), ny=Math.cos(a);
+  лучФ.setAttribute('points',`${x0+nx*3},${y0+ny*3} ${x1+nx*w},${y1+ny*w} ${x1-nx*w},${y1-ny*w} ${x0-nx*3},${y0-ny*3}`);
+  лучФ.setAttribute('opacity',сила);
+  // градиент вдоль луча
+  const г=$('#лучГрад'); г.setAttribute('gradientUnits','userSpaceOnUse');
+  г.setAttribute('x1',x0);г.setAttribute('y1',y0);г.setAttribute('x2',x1);г.setAttribute('y2',y1);
+}
+
+// угол (в градусах, экранные пиксели) от точки (x,y) к цели (tx,ty), всё в долях экрана
+function уголК(x,y,tx,ty){ return Math.atan2((ty-y)*innerHeight,(tx-x)*innerWidth)*180/Math.PI; }
+// где горящее окно на экране при масштабе города z (слой: inset −6 %, окно на 82 %/41 % слоя)
+function окноНаЭкране(){ const r=$('.цель').getBoundingClientRect(); return [(r.left+r.width/2)/innerWidth,(r.top+r.height/2)/innerHeight]; }
+
+// ===== Город: кадр 1920×1080 растягиваем «на весь экран с обрезкой», планы — с запасом 40 px =====
+const город=$('#город'), планы=[...город.querySelectorAll('.план')]; let мГорода=1;
+function разложитьГород(){
+  const W=innerWidth,H=innerHeight; мГорода=Math.max(W/1920,H/1080)*1.04; // 4 % запаса под параллакс
+  // на узком экране центр кадра сдвигаем к окну-цели, чтобы дом попал в кадр
+  const цx=узкоЭкран()?967:960;
+  город.style.width=1920*мГорода+'px'; город.style.height=1080*мГорода+'px';
+  город.style.left=(W/2-цx*мГорода)+'px'; город.style.top=(H-1080*мГорода)/2+'px';
+  планы.forEach(п=>{п.style.width=2000*мГорода+'px'; п.style.left=-40*мГорода+'px'; п.style.top=-40*мГорода+'px';});
+}
+function узкоЭкран(){return innerWidth<640;}
+function параллакс(t){ // t 0..1 — планы едут вверх с разной скоростью
+  планы.forEach(п=>{const g=+п.dataset.глуб; п.style.transform=`translateY(${(.5-t)*2*40*мГорода*g}px)`;});
+}
+разложитьГород();
+
+// ===== Звёзды и снег (сцены 2, 13) =====
+const зв=$('.звёзды'), звК=зв.getContext('2d'); let звТочки=[];
+function звёздыРазмер(){ зв.width=innerWidth; зв.height=innerHeight;
+  звТочки=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,z:Math.random()})); }
+// шлейф (px) — после нырка камера ещё летит вперёд: звёзды тянутся полосками ОТ ЦЕНТРА (то же направление, что у нырка;
+// вертикальные полосы читались как дождь) и гаснут к концу сцены 2
+function звёздыРис(сдвиг, шлейф=0){
+  звК.clearRect(0,0,зв.width,зв.height);
+  const cx=зв.width/2, cy=зв.height/2, R=Math.hypot(cx,cy);
+  for(const т of звТочки){ const y=((т.y+сдвиг*(.3+т.z))%1+1)%1;
+    звК.fillStyle=звК.strokeStyle=`rgba(255,${200+т.z*40|0},${140+т.z*60|0},${.35+т.z*.5})`;
+    if(шлейф>1){ const X=т.x*зв.width, Y=y*зв.height, dx=X-cx, dy=Y-cy, d=Math.hypot(dx,dy)||1, дл=шлейф*(.3+т.z)*(d/R)*2;
+      звК.lineWidth=т.r*1.4; звК.beginPath(); звК.moveTo(X,Y); звК.lineTo(X-dx/d*дл,Y-dy/d*дл); звК.stroke(); }
+    else { звК.beginPath();звК.arc(т.x*зв.width,y*зв.height,т.r,0,7);звК.fill(); } }
+}
+
+// ===== Сцена 1: экран входа. Арт 1672×941 «на весь экран с обрезкой», лампа маяка — точка нырка =====
+const ЛАМПА=[834/1672, 194/941];                       // найдено по самым ярким пикселям арта
+const входАрт=$('#входАрт'), входСвет=$('#входСвет'), вспышка=$('#вспышка'), шл=$('#шлейфы'), шлК=шл.getContext('2d');
+let лампаЭкр=[.5,.21];
+// полосы шлейфа: постоянные случайные числа, поэтому кадр зависит только от прокрутки (назад — то же самое)
+const ПОЛОСЫ=Array.from({length:70},(_,i)=>({а:(i*137.5)%360*Math.PI/180, д:.25+((i*71)%100)/100*.75, т:.6+((i*37)%10)/10}));
+function разложитьВход(){
+  const W=innerWidth,H=innerHeight, м=Math.max(W/1672,H/941);
+  const w=1672*м, h=941*м, x=(W-w)/2, y=(H-h)/2;
+  входАрт.style.width=w+'px'; входАрт.style.height=h+'px'; входАрт.style.left=x+'px'; входАрт.style.top=y+'px';
+  входАрт.style.transformOrigin=`${ЛАМПА[0]*100}% ${ЛАМПА[1]*100}%`;
+  лампаЭкр=[(x+ЛАМПА[0]*w)/W,(y+ЛАМПА[1]*h)/H];
+  входСвет.style.left=лампаЭкр[0]*100+'%'; входСвет.style.top=лампаЭкр[1]*100+'%';
+  вспышка.style.setProperty('--лx',лампаЭкр[0]*100+'%'); вспышка.style.setProperty('--лy',лампаЭкр[1]*100+'%');
+  шл.width=W; шл.height=H;
+}
+// скорость 0..1: короткие полосы летят от лампы к краям — ощущение рывка вперёд (не полноэкранное размытие: дёшево для телефона)
+function шлейфыРис(скорость, центр){
+  const W=шл.width,H=шл.height; шлК.clearRect(0,0,W,H); if(скорость<.02) return;
+  const cx=центр[0]*W, cy=центр[1]*H, R=Math.hypot(W,H);
+  шлК.lineCap='round';
+  for(const п of ПОЛОСЫ){
+    const r0=((п.д+скорость*п.т*2.2)%1)*R*.9+R*.05, дл=R*.04+R*.22*скорость*п.т;
+    const c=Math.cos(п.а), s=Math.sin(п.а);
+    шлК.strokeStyle=`rgba(255,${210+п.т*30|0},${150+п.т*50|0},${огр(скорость*1.3)*(.25+п.т*.5)})`;
+    шлК.lineWidth=1+п.т*2*скорость;
+    шлК.beginPath(); шлК.moveTo(cx+c*r0,cy+s*r0); шлК.lineTo(cx+c*(r0+дл),cy+s*(r0+дл)); шлК.stroke();
+  }
+}
+разложитьВход();
+
+// ===== Кадры Codex (сцены 5, 11, 12, 14–15): исходник 1920×1080 «на весь экран с обрезкой» =====
+// фокус — точка кадра, которую держим в центре на узком экране (телефон 360 видит лишь ~500 px ширины исходника)
+const кадры={к5:{ф:[955,475],вписать:900}, к11:{ф:[955,475],вписать:900}, к12:{ф:[958,550]}, к14:{ф:[960,640]}};
+function кадрСтавить(id, z=1, cx=960, cy=540){
+  const к=кадры[id], el=$('#'+id); if(!el) return;
+  const W=innerWidth,H=innerHeight;
+  const м=(к.вписать&&узкоЭкран())? W/к.вписать : Math.max(W/1920,H/1080);
+  let x=W/2-к.ф[0]*м; x=Math.min(0,Math.max(W-1920*м,x));
+  let y=H/2-к.ф[1]*м; y= 1080*м<H ? y : Math.min(0,Math.max(H-1080*м,y));
+  // наезд z вокруг точки (cx,cy) исходника
+  el.style.transform=`translate(${x}px,${y}px) scale(${м}) translate(${cx}px,${cy}px) scale(${z}) translate(${-cx}px,${-cy}px)`;
+}
+// наклонный экран телефона: прямоугольник 300×640 → 4 угла из отчёта Codex (проективное преобразование, matrix3d)
+function наЧетыреУгла(w,h,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]){
+  const sx=x0-x1+x2-x3, sy=y0-y1+y2-y3, dx1=x1-x2, dx2=x3-x2, dy1=y1-y2, dy2=y3-y2, det=dx1*dy2-dx2*dy1;
+  const g=(sx*dy2-dx2*sy)/det, h2=(dx1*sy-sx*dy1)/det;
+  const a=x1-x0+g*x1, b=x3-x0+h2*x3, d=y1-y0+g*y1, e=y3-y0+h2*y3;
+  return `matrix3d(${a/w},${d/w},0,${g/w}, ${b/h},${e/h},0,${h2/h}, 0,0,1,0, ${x0},${y0},0,1)`;
+}
+$('#телэк').style.transform=наЧетыреУгла(300,640,[[847,247],[1134,259],[1084,856],[770,835]]);
+function разложитьКадры(){ Object.keys(кадры).forEach(id=>кадрСтавить(id)); }
+разложитьКадры();
+
+// сцена 5: маяк на компьютере запускает агентов (имена — из схемы мозг-5)
+const АГЕНТЫ=['Аналитик ниш','Бухгалтер','Отчётчик','Снабженец','Контролёр','Диспетчер задач','Тестировщик CTR'];
+const запуск=$('#запуск');
+запуск.innerHTML='<div>маяк · ночная смена</div>'+АГЕНТЫ.map(a=>`<div><b>▶</b> ${a} — запущен</div>`).join('');
+const строкиЗапуска=[...запуск.children];
+// сцена 11: отчёт ночной смены собирается на компьютере из тех же сквозных задач
+const док=$('#док');
+док.innerHTML='<h4>Отчёт ночной смены · 06:00</h4>'+СКВОЗНЫЕ.map(з=>
+  `<div class="стр">${з.вам?'<span class="вам">●</span>':'<span class="ок">✓</span>'} ${з.итог}</div>`).join('')+
+  '<div class="низ" id="докНиз">Собираю…</div>';
+const строкиДока=[...док.querySelectorAll('.стр')];
+// сцена 14: u 0..1 — город из «весь кадр» в овал окна (670,150, 580×470); комната проявляется вокруг
+function городВОкно(u){
+  const г=$('#городОкно'), к=$('#комната');
+  г.style.left=смесь(0,670,u)+'px'; г.style.top=смесь(0,150,u)+'px';
+  г.style.width=смесь(1920,580,u)+'px'; г.style.height=смесь(1080,470,u)+'px';
+  г.style.borderRadius=u>.02?'50%':'0'; к.style.opacity=огр(u*1.5);
+}
+
+// ===== Задачи в офисе (сцена 7) =====
+const задачиEl=$('#задачи');
+const местаФона=ФОНОВЫЕ.map((_,i)=>({x:6+((i*37)%84), y:12+((i*23)%30)}));
+задачиEl.innerHTML=
+  ФОНОВЫЕ.map((т,i)=>`<div class="задача фон" style="left:${местаФона[i].x}%;top:${местаФона[i].y}%">${т}</div>`).join('')+
+  СКВОЗНЫЕ.map((т,i)=>`<div class="задача сквозная" style="left:${8+i*17.5}%;top:${36+(i%2)*6}%"><span class="ик">${т.ик}</span>${т.кратко}</div>`).join('');
+const задачиВсе=[...задачиEl.children];
+
+const узко=()=>innerWidth<640;
+function разложитьЗадачи(){
+  задачиВсе.forEach((e,i)=>{ const фон=e.classList.contains('фон'); const k=фон?i:i-ФОНОВЫЕ.length;
+    // на телефоне сквозные задачи — столбиком над агентами (ряд агентов начинается на 44 %), фоновые прячем
+    if(узко()){ if(фон){e.style.display='none';}
+                else {e.style.left='6%'; e.style.top=(19+k*4.6)+'%';} }
+    else { e.style.display='';
+      if(фон){e.style.left=местаФона[k].x+'%'; e.style.top=местаФона[k].y+'%';}
+      else {e.style.left=(8+k*17.5)+'%'; e.style.top=(36+(k%2)*6)+'%';} } });
+}
+разложитьЗадачи();
+
+// ===== Стопка отчётов у главного ИИ =====
+const стопка=$('.стопка'); стопка.innerHTML=СКВОЗНЫЕ.map(()=>'<i></i>').join('');
+const листы=[...стопка.children];
+
+// ===== Отчёт на телефоне =====
+const отчёт=$('#отчёт');
+отчёт.innerHTML=`<h4>Отчёт ночной смены</h4><div style="color:#8a7a60;margin-bottom:6px">сегодня, 06:00 · демо-магазин</div>`+
+  СКВОЗНЫЕ.map(т=>`<div class="стр"><span class="${т.вам?'вам':'ок'}">${т.вам?'!':'✓'}</span><span>${т.итог}</span></div>`).join('')+
+  `<div class="стр" style="border:0"><span class="вам">→</span><b>Решить вам: ${СКВОЗНЫЕ.filter(т=>т.вам).length} вопроса</b></div>`;
+const строкиОтчёта=[...отчёт.querySelectorAll('.стр')];
+
+// ===== Электросхема (сцены 8–9) =====
+const схема=$('#схема');
+const УЗЛЫ=[
+  {id:'вход', x:80,  y:280, т:'Kaspi · заказы'},
+  {id:'нак',  x:80,  y:130, т:'Накладные'},
+  {id:'пост', x:80,  y:430, т:'1688 · поставщики'},
+  {id:'счёт', x:360, y:130, т:'Бухгалтер'},
+  {id:'скл',  x:360, y:280, т:'Сторож склада'},
+  {id:'цен',  x:360, y:430, т:'Ценовик'},
+  {id:'снаб', x:360, y:520, т:'Снабженец'},
+  {id:'конт', x:640, y:280, т:'Контролёр'},
+  {id:'ии',   x:880, y:280, т:'Главный ИИ'},
+];
+const ПРОВОДА=[['нак','счёт'],['вход','счёт'],['вход','скл'],['вход','цен'],['пост','снаб'],['счёт','конт'],['скл','конт'],['цен','конт'],['снаб','конт'],['конт','ии']];
+// Сценарии запускаются по очереди: сначала одни агенты, потом другие (слова команды)
+const СЦЕНАРИИ=[
+  {имя:'Сценарий 1 · деньги',   узлы:['нак','вход','счёт','конт','ии']},
+  {имя:'Сценарий 2 · склад',    узлы:['вход','скл','конт','ии']},
+  {имя:'Сценарий 3 · рынок',    узлы:['вход','цен','пост','снаб','конт','ии']},
+];
+// для телефона — вертикальная: входы сверху, Главный ИИ внизу
+const МОБ={вход:[280,80],нак:[100,80],пост:[460,80],счёт:[100,330],скл:[280,330],цен:[460,330],снаб:[460,450],конт:[280,640],ии:[280,880]};
+const узел=id=>УЗЛЫ.find(u=>u.id===id);
+function построитьСхему(){
+  const м=узко(); схема.setAttribute('viewBox',м?'0 0 560 960':'0 0 1000 560');
+  const xy=u=>м?{x:МОБ[u.id][0],y:МОБ[u.id][1]}:{x:u.x,y:u.y};
+  схема.innerHTML=
+  ПРОВОДА.map(([a,b])=>{const A=xy(узел(a)),B=xy(узел(b));
+    const d=м? (()=>{const my=(A.y+B.y)/2;return `M${A.x},${A.y+20} C${A.x},${my} ${B.x},${my} ${B.x},${B.y-20}`})()
+              : (()=>{const mx=(A.x+B.x)/2;return `M${A.x+60},${A.y} C${mx},${A.y} ${mx},${B.y} ${B.x-60},${B.y}`})();
+    return `<path class="пров" data-a="${a}" data-b="${b}" d="${d}"/>`}).join('')+
+  УЗЛЫ.map(u=>{const p=xy(u);return `<g class="узел" data-id="${u.id}"><rect x="${p.x-80}" y="${p.y-20}" width="160" height="40" rx="6"/>
+    <text x="${p.x}" y="${p.y+5}" text-anchor="middle">${u.т}</text></g>`}).join('')+
+  СЦЕНАРИИ.map((s,i)=>м?`<text class="сценарий" data-i="${i}" x="280" y="${180+i*40}" text-anchor="middle">${s.имя}</text>`
+                       :`<text class="сценарий" data-i="${i}" x="${500+(i-1)*260}" y="40" text-anchor="middle">${s.имя}</text>`).join('');
+  пров=[...схема.querySelectorAll('.пров')]; узлыEl=[...схема.querySelectorAll('.узел')]; сцЕл=[...схема.querySelectorAll('.сценарий')];
+}
+let пров=[],узлыEl=[],сцЕл=[];
+построитьСхему();
+
+
+// ===== Покадровая отрисовка каждой сцены: t — 0..1 внутри сцены =====
+// ===== Офис во фрейме идёт за прокруткой =====
+// У оболочки офиса есть ручка window.ОБОЛОЧКА (состояние С и обновить()). Фрейм с того же сервера — можно звать напрямую.
+// Ставим только «сценарий, шаг», вычисленные из прокрутки: назад и рывками — тот же кадр. Автопоказ офиса не включаем.
+const офисФрейм=document.querySelector('.живой[data-с="6 7 10"] iframe');
+let офисБыло='';
+function офисОб(){ try{ return офисФрейм.contentWindow.ОБОЛОЧКА||null }catch(e){ return null } }
+function шагиОфиса(сц){ return офисОб()? офисФрейм.contentWindow.ФАБРИКА.д.маршруты[сц].шаги.length : 1; }
+function офисСтавить(сц,шаг){
+  const о=офисОб(); if(!о) return;
+  const ключ=сц+'-'+шаг; if(ключ===офисБыло) return; офисБыло=ключ;
+  о.стоп(); о.С.сц=сц; о.С.шаг=Math.max(0,шаг); о.С.выбран=null; о.обновить();
+  if(сц<0){ const т=офисФрейм.contentDocument.querySelector('#step .text');   // в фильме нажать нельзя — описываем, что видно
+    if(т) т.textContent='Каждая линия — передача работы от одного агента другому. Ночью фабрика работает сама.'; }
+}
+function шагНочи(t){ // t 0..1 → [сценарий, шаг] по всем шагам всех сценариев
+  const о=офисОб(); if(!о) return [-1,0];
+  const М=офисФрейм.contentWindow.ФАБРИКА.д.маршруты, всего=М.reduce((с,м)=>с+м.шаги.length,0);
+  let k=Math.min(всего-1,Math.floor(огр(t/.92)*всего));
+  for(let i=0;i<М.length;i++){ if(k<М[i].шаги.length) return [i,k]; k-=М[i].шаги.length; }
+  return [М.length-1,0];
+}
+// В фильме кнопки офиса не нужны (решение команды 25.12): прячем шапку с вкладками, ряд сценариев и кнопки шага.
+// Полоса «сценарий · шаг N из M» с текстом передачи остаётся — она объясняет, что происходит. Сам офис не меняем.
+function офисБезКнопок(){ try{ const д=офисФрейм.contentDocument; if(!д||д.getElementById('безКнопок')) return;
+  const s=д.createElement('style'); s.id='безКнопок';
+  s.textContent='header.top,#scen,#step .ctrl,#step .to-ov{display:none!important}'
+   +'@media (max-width:640px){.demo-note{display:none}.stage{min-height:160px!important}'
+   +'.step{margin:6px 8px 8px!important;padding:8px 10px!important;min-height:0!important;gap:6px!important}.step .text{font-size:13px!important}}';
+  д.head.append(s);
+  // каждый шаг офиса пишет адрес (history.replaceState); в фильме шагов сотни, Safari после 100 за 10 с бросает ошибку
+  офисФрейм.contentWindow.history.replaceState=function(){};
+  офисФрейм.contentWindow.dispatchEvent(new Event('resize')); }catch(e){} }
+офисФрейм.addEventListener('load',()=>{ офисБезКнопок(); офисБыло=''; прошлоеP=-1; }); // фрейм догрузился — перерисовать
+офисБезКнопок();
+
+// ===== Схема (мозг-5) во фрейме тоже идёт за прокруткой =====
+// Ручка window.СХЕМА добавлена в конец копии схемы (схема/index.html). Маршруты по номеру в её данных:
+// 0 «Новая карточка Kaspi» (12 шагов) → 1 «Отчёт за день» (7) — второй ведёт к утреннему отчёту сцены 11.
+const схемаФрейм=document.querySelector('.живой[data-с="8 9"] iframe');
+const МАРШРУТЫ_ФИЛЬМА=[0,1];
+let схемаБыло='';
+function схемаОб(){ try{ return схемаФрейм.contentWindow.СХЕМА||null }catch(e){ return null } }
+function схемаСтавить(t){ // t<0 — обзор; иначе 0..1 по шагам всех маршрутов фильма
+  const о=схемаОб(); if(!о) return;
+  let ключ='обзор', i=-1, k=0;
+  if(t>=0){ const длины=МАРШРУТЫ_ФИЛЬМА.map(m=>о.маршруты[m].шаги.length), всего=длины.reduce((a,b)=>a+b,0);
+    k=Math.min(всего-1,Math.floor(огр(t/.94)*всего));
+    for(i=0;i<длины.length-1&&k>=длины[i];i++) k-=длины[i];
+    ключ=i+'-'+k; }
+  if(ключ===схемаБыло) return; схемаБыло=ключ;
+  if(i<0){ о.обзор(); try{ const д=схемаФрейм.contentDocument;   // подсказку «выбери сценарий» — описанием (нажать нельзя)
+      const т=[...д.querySelectorAll('.strip-info *')].find(e=>!e.children.length&&/^Выбери/.test(e.textContent));
+      if(т) т.textContent='Агенты, нейросети и провода между ними — вся фабрика на одной схеме.'; }catch(e){} } else { о.ставить(МАРШРУТЫ_ФИЛЬМА[i],k); о.приблизить&&о.приблизить(.62); } // на телефоне — камера к шагу
+}
+// шапку и кнопки схемы в фильме прячем, полосу шага (.strip) оставляем
+function схемаБезКнопок(){ try{ const д=схемаФрейм.contentDocument; if(!д||!д.head||д.getElementById('безКнопок')) return;
+  const s=д.createElement('style'); s.id='безКнопок';
+  s.textContent='.masthead,.toolbar,.analytics,.strip-tools,.step-buttons,.legend-box,.route-tabs,.тумблер{display:none!important}';
+  д.head.append(s); }catch(e){} }
+схемаФрейм.addEventListener('load',()=>{ схемаБезКнопок(); схемаБыло=''; прошлоеP=-1; });
+схемаБезКнопок();
+
+const рис={
+  1(t){ луч(0,0,0,0,0,0); // у арта свои лучи маяка — наш не рисуем
+        // до 45 % — медленный наезд, пока читается заголовок; дальше нырок: разгон в лампу, краски уходят в янтарь, вспышка
+        const н=огр((t-.45)/.55), разгон=н*н*н;
+        const z=смесь(1,1.1,плавно(огр(t/.45)))*Math.exp(разгон*Math.log(38));
+        // лампа стоит у верхнего края — во время нырка она съезжает в центр экрана: летим «в центр», а не в верх кадра
+        const ц=[смесь(лампаЭкр[0],.5,плавно(н)), смесь(лампаЭкр[1],.5,плавно(н))];
+        входАрт.style.transform=`translate(${(ц[0]-лампаЭкр[0])*innerWidth}px,${(ц[1]-лампаЭкр[1])*innerHeight}px) scale(${z})`;
+        входАрт.style.filter=н>0?`sepia(${н*.9}) saturate(${1+н*.6}) hue-rotate(${-12*н}deg) brightness(${1+н*1.2})`:'none';
+        входСвет.style.left=ц[0]*100+'%'; входСвет.style.top=ц[1]*100+'%';
+        входСвет.style.opacity=.35+.15*Math.sin(t*9)+н*.65; входСвет.style.transform=`scale(${1+разгон*5})`;
+        шлейфыРис(огр(н*1.6)*(1-огр((н-.85)/.15)), ц);
+        вспышка.style.setProperty('--лx',ц[0]*100+'%'); вспышка.style.setProperty('--лy',ц[1]*100+'%');
+        вспышка.style.opacity=огр((н-.6)/.27); }, // свет заливает экран целиком к 87 % нырка
+  // вспышка нырка гаснет в небо (смена слоёв), камера ещё летит вверх и тормозит
+  2(t){ звёздыРис(t*.8, (1-плавно(огр(t/.6)))*90); луч(.5, смесь(.46,1.1,плавно(t)), -20, 1, .4, огр(t*2.5)*(1-t*.5)); },
+  3(t){ город.style.transform=`scale(${смесь(1.12,1.0,плавно(t))})`; параллакс(t*.8);
+        const [цx,цy]=окноНаЭкране(); const к=уголК(-.05,.15,цx,цy);
+        луч(-.05,.15, к-смесь(18,0,плавно(t)), 1.2, .28, .6+.2*t); $('.цель').style.opacity=огр(t*2-1); },
+  4(t){ const z=смесь(1,4,плавно(огр(t*1.2-.15))); параллакс(.8+t*.2);
+        город.style.transform=`scale(${z})`;
+        const [цx,цy]=окноНаЭкране();
+        луч(-.05,.15, уголК(-.05,.15,цx,цy), 1.2, смесь(.28,.12,t), 1-огр(t*1.6-.6)); },
+  // правка команды 2: маяк на компьютере запускает агентов; с 70 % камера ныряет в монитор → смена слоя в офис (решение команды)
+  5(t){ луч(0,0,0,0,0,0);
+        const н=огр((t-.7)/.3); кадрСтавить('к5', смесь(1.08,1,плавно(огр(t/.3)))*Math.exp(н*н*Math.log(3.2)), 955,475);
+        $('#мзнак').style.opacity=огр(t*4); $('#мзнак').style.filter=`drop-shadow(0 0 ${20+12*Math.sin(t*14)}px rgba(111,250,202,.7))`;
+        строкиЗапуска.forEach((s,k)=>s.classList.toggle('есть', t>.15+k*.065)); },
+  6(t){ задачиВсе.forEach(e=>e.style.opacity=0); листы.forEach(l=>{l.style.opacity=0}); офисСтавить(-1,0); },
+  7(t){ задачиВсе.forEach((e,i)=>{ const фон=e.classList.contains('фон');
+          const порог= фон? .1+(i/ФОНОВЫЕ.length)*.5 : .35+((i-ФОНОВЫЕ.length)/СКВОЗНЫЕ.length)*.5;
+          const v=огр((t-порог)*6); e.style.opacity=фон? v*.45 : v; e.style.transform=`translateY(${(1-v)*14}px)`; });
+        // офис идёт за прокруткой: сценарий «Утренний отчёт продаж», шаг — от положения в сцене
+        офисСтавить(2, Math.floor(огр(t/.9)*(шагиОфиса(2)-1)+.0001)); },
+  8(t){ схема.parentElement.style.transform=`scale(${смесь(.35,1,плавно(t))})`; схема.parentElement.style.opacity=огр(t*2);
+        пров.forEach(p=>p.classList.remove('ток')); узлыEl.forEach(u=>u.classList.remove('вкл')); схемаСтавить(-1); },
+  9(t){ схема.parentElement.style.transform='none'; схема.parentElement.style.opacity=1;
+        const i=Math.min(2,Math.floor(t*3)); const s=СЦЕНАРИИ[i];
+        сцЕл.forEach((e,k)=>e.classList.toggle('вкл',k===i));
+        узлыEl.forEach(u=>u.classList.toggle('вкл',s.узлы.includes(u.dataset.id)));
+        пров.forEach(p=>p.classList.toggle('ток',s.узлы.includes(p.dataset.a)&&s.узлы.includes(p.dataset.b)));
+        пров.forEach(p=>p.style.strokeDashoffset=-t*900); схемаСтавить(t); },
+  10(t){ задачиВсе.forEach((e,i)=>{e.style.opacity=(1-t)*(e.classList.contains('фон')?.45:1)});
+         document.querySelectorAll('.окна-офиса i').forEach(o=>o.style.background=
+           `linear-gradient(rgb(${10+t*60|0},${6+t*35|0},${4+t*12|0}),rgb(${42+t*120|0},${22+t*70|0},${10+t*20|0}))`);
+         листы.forEach((l,k)=>{const v=огр(t*СКВОЗНЫЕ.length-k); l.style.opacity=v; l.style.transform=`translateY(${(1-v)*-30}px)`});
+         // перемотка ночи: все сценарии офиса подряд, шаг за шагом
+         офисСтавить(...шагНочи(t)); },
+  // правка команды 5: сначала отчёты собираются на компьютере…
+  11(t){ кадрСтавить('к11', смесь(1.6, узкоЭкран()?1:1.15, плавно(огр(t/.5))), 955,475); // на телефоне монитор вписан — не обрезать
+         строкиДока.forEach((s,k)=>s.classList.toggle('есть', t>.12+k*.12));
+         $('#докНиз').textContent= t>.8 ? '✓ Отправлено в «Гудок»' : 'Собираю…'; },
+  // …потом тумбочка чуть сверху, на телефоне уведомления от «Гудка»
+  12(t){ кадрСтавить('к12', смесь(1.12,1.25,плавно(t)), 958,550); луч(0,0,0,0,0,0);
+         const у1=огр((t-.15)*6), у2=огр((t-.5)*6);
+         $('#увед1').style.opacity=у1; $('#увед1').style.transform=`translateY(${(1-у1)*-24}px)`;
+         $('#увед2').style.opacity=у2; $('#увед2').style.transform=`translateY(${(1-у2)*-24}px)`; },
+  13(t){ звёздыРис(-t*.8); луч(.5, смесь(1.1,.6,плавно(t)), -90, 1, .3, огр(t*2)*.7); },
+  // правка команды 6 + решение «город — картина»: панорама города сжимается в круглое окно комнаты маяка, входят двое
+  14(t){ const вм=$('.внутри-маяка'); вм.style.transform='none'; вм.style.opacity=1; кадрСтавить('к14');
+         городВОкно(плавно(огр(t/.75))); $('#двоеСпр').style.opacity=огр((t-.6)/.3);
+         $('#двоеСпр').style.transform=`translateY(${(1-огр((t-.6)/.3))*30}px)`; луч(0,0,0,0,0,0); },
+  15(t){ $('.внутри-маяка').style.transform='none'; $('.внутри-маяка').style.opacity=1; кадрСтавить('к14');
+         городВОкно(1); $('#двоеСпр').style.opacity=1; $('#двоеСпр').style.transform='none'; луч(0,0,0,0,0,0); },
+};
+
+// ===== Главный цикл: всё — функция от прокрутки =====
+const пНомер=$('#пНомер'), пИмя=$('#пИмя'), пП=$('#пП'), пЭп=$('#пЭп'), пКнопки=$('#пКнопки');
+пЭп.innerHTML=ЭПИЗОДЫ.map((e,i)=>`<i title="${e}"><span></span></i>`).join('');
+пКнопки.innerHTML=СЦЕНЫ.map(с=>`<button data-н="${с.н}" title="${с.имя}">${с.н}</button>`).join('');
+пКнопки.addEventListener('click',e=>{const б=e.target.closest('button'); if(!б) return; перейти(+б.dataset.н)});
+$('#пульт .свернуть').onclick=()=>$('#пульт').classList.toggle('свёрнут');
+function перейти(н){ const с=СЦЕНЫ[н-1]; const макс=document.documentElement.scrollHeight-innerHeight;
+  scrollTo({top:(с.от+0.002)*макс, behavior:'instant'}); }
+
+
+// ===== Офис и схема: грузим заранее (с 4-й сцены), анимацию держим только в их сценах =====
+// Слой прозрачный — фрейм всё равно крутил бы свою анимацию и грел телефон.
+const ФРЕЙМЫ=[{el:офисФрейм, сцены:[6,7,10]}, {el:схемаФрейм, сцены:[8,9]}];
+function фреймыПо(н){
+  for(const ф of ФРЕЙМЫ){
+    if(н>=4 && !ф.el.src) ф.el.src=ф.el.dataset.src;            // подгрузка за две сцены до показа
+    const рядом=parseFloat(ф.el.parentElement.style.opacity||0)>0;   // слой виден хоть немного — анимация идёт
+    if(ф.спит===!рядом) continue;
+    try{
+      const w=ф.el.contentWindow;
+      if(ф.el===офисФрейм){ const г=w.document.getElementById('anim'); if(!г) continue;
+        г.checked=рядом; г.dispatchEvent(new Event('change')); }
+      else { if(!w.СХЕМА||!w.СХЕМА.пауза) continue; w.СХЕМА.пауза(!рядом); }
+      ф.спит=!рядом;
+    }catch(e){}
+  }
+}
+// ===== Картинки поздних сцен — после загрузки страницы (первому экрану нужен только кадр входа) =====
+// Экономит около 1 МБ на первом открытии; если зритель долистал раньше — подставляем сразу (с 3-й сцены).
+let картинкиЕсть=false;
+function картинкиПоздние(){ if(картинкиЕсть) return; картинкиЕсть=true;
+  document.querySelectorAll('img[data-src]').forEach(i=>{ i.src=i.dataset.src; i.removeAttribute('data-src'); }); }
+addEventListener('load',()=>setTimeout(картинкиПоздние,300));
+let прошлоеP=-1;
+// ===== Режим «встроен» (?встроен=1): фильм стоит во фрейме на главной сайта =====
+// Прокрутку ведёт главная: она зовёт window.фильмP(p). Свой пульт и кнопки фильм прячет (их рисует главная),
+// номер сцены сообщает главной через parent.фильмСцена(н, t) — чтобы показать кнопку WhatsApp в финале.
+const ВСТРОЕН=/[?&]встроен=1/.test(decodeURIComponent(location.search)) && window.parent!==window;
+let внешнееP=0, сценаБыла=0;
+if(ВСТРОЕН){ document.documentElement.classList.add('встроен'); дорожка.style.height='100vh';
+  window.фильмP=p=>{ внешнееP=огр(p); }; }
+function кадр(){
+  const макс=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const p=ВСТРОЕН? внешнееP : огр(scrollY/макс);
+  if(p!==прошлоеP){ прошлоеP=p; try{ отрисовать(p); }catch(e){ console.error('фильм: ошибка кадра',e); } }
+  requestAnimationFrame(кадр);
+}
+function отрисовать(p){
+  const i=Math.max(0,СЦЕНЫ.findIndex(с=>p<с.до||с.н===15&&p<=1)); const с=СЦЕНЫ[i<0?14:i];
+  const t=огр((p-с.от)/(с.до-с.от));
+  // слой виден, если в нём текущая сцена; на краях сцен — плавная смена слоёв
+  for(const сл of слои){
+    let o=сл.сцены.includes(с.н)?1:0;
+    const край=.12;
+    if(o&&t<край){ const пред=СЦЕНЫ[i-1]; if(пред&&!сл.сцены.includes(пред.н)) o=t/край; }
+    if(!o&&t<край){ const пред=СЦЕНЫ[i-1]; if(пред&&сл.сцены.includes(пред.н)) o=1-t/край; }
+    сл.el.style.opacity=o; сл.el.classList.toggle('видно',o>.5);
+  }
+  if(!['1','2','3','4','12','13','14','15'].includes(String(с.н))) луч(0,0,0,0,0,0);
+  рис[с.н](t);
+  показатьТекст(с); раскрытьСлова(t);
+  фреймыПо(с.н); if(с.н>=2) картинкиПоздние();
+  if(ВСТРОЕН&&с.н!==сценаБыла){ сценаБыла=с.н; try{ parent.фильмСцена&&parent.фильмСцена(с.н); }catch(e){} }
+  const вр=времяПо(p); часы.textContent=вр; табло.textContent=вр;
+  $('#ватсап').classList.toggle('большой',с.н===15);
+  // пульт
+  пНомер.textContent=с.н; пИмя.textContent=с.имя+' · эп. '+(с.эп+1)+' «'+ЭПИЗОДЫ[с.эп]+'»'; пП.textContent=p.toFixed(3);
+  [...пЭп.children].forEach((e,k)=>{const сц=СЦЕНЫ.filter(x=>x.эп===k);const от=сц[0].от,до=сц.at(-1).до;
+    e.firstChild.style.transform=`scaleX(${огр((p-от)/(до-от))})`});
+  [...пКнопки.children].forEach(б=>б.classList.toggle('тек',+б.dataset.н===с.н));
+}
+let былоУзко=узко();
+addEventListener('resize',()=>{звёздыРазмер(); разложитьЗадачи(); разложитьГород(); разложитьВход(); разложитьКадры(); if(узко()!==былоУзко){былоУзко=узко(); построитьСхему();} прошлоеP=-1;});
+if(узко()) $('#пульт').classList.add('свёрнут');
+звёздыРазмер();
+// якорь #с=7 — сразу к сцене (удобно для обсуждения и снимков)
+const якорь=decodeURIComponent(location.hash).match(/с=(\d+)/);
+if(якорь&&!ВСТРОЕН) requestAnimationFrame(()=>перейти(+якорь[1]));
+requestAnimationFrame(кадр);
+</script>
+</body>
+</html>

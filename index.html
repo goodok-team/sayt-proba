@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoodOk team — ИИ-команды и сервисы для бизнеса</title>
+<meta name="description" content="Кабинет продавца Kaspi, ИИ-агенты для отчётов и закупки, кассы и приложения под ваш процесс. Посмотрите демо-фабрику агентов вживую.">
+<!-- Прототип сайта GoodOk team. Собрано программой собрать-сайт.py — правьте её, а не этот файл. -->
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.САЙТ_ГОТОВ)document.documentElement.classList.remove('js')},4000)</script>
+<link rel="stylesheet" href="сайт.css?v=67d0ea23">
+<link rel="icon" href="файлы/смелый-визуал/общее/маяк-значок.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#090e19">
+<meta property="og:title" content="GoodOk team — ИИ-команды и сервисы для бизнеса">
+<meta property="og:description" content="Кабинет продавца Kaspi, ИИ-агенты для отчётов и закупки, кассы и приложения под ваш процесс. Посмотрите демо-фабрику агентов вживую.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="GoodOk team">
+<meta property="og:image" content="https://goodok-team.github.io/sayt-proba/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "GoodOk team", "url": "https://goodok-team.github.io/sayt-proba/", "telephone": "+7 706 400 50 43", "description": "ИИ-команды и сервисы для бизнеса: кабинет продавца Kaspi, агенты для отчётов и закупки, кассы и приложения под процесс."}</script>
+<link rel="canonical" href="https://goodok-team.github.io/sayt-proba/">
+<meta property="og:url" content="https://goodok-team.github.io/sayt-proba/">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html"><i></i>GoodOk team</a>
+  <nav id="menu"><a href="goodok.html">GoodOk</a><a href="fabrika.html">ИИ-фабрика</a><a href="proekty.html">Проекты</a><a href="index.html#kak">Как работаем</a><a class="nav-ask" href="#svyaz">Рассказать о задаче</a></nav>
+  <a class="btn main" href="#svyaz"><span class="long">Рассказать о задаче</span><span class="short">Написать</span></a>
+  <button class="menu-btn" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><i></i></button>
+</div></header>
+<style>
+.hero{display:grid;grid-template-columns:1.02fr 1fr;gap:40px;align-items:center;padding:72px 0 36px}
+.hero h1{font-size:60px;line-height:1.04;font-weight:820;margin-top:14px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--claude),var(--gemini) 55%,var(--codex));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:560px;margin:22px 0 30px}
+.team{position:relative;aspect-ratio:1/0.9;border-radius:24px;border:1px solid var(--rule);background:radial-gradient(circle at 50% 50%,#14223a,#0b1322 70%);overflow:hidden}
+.team svg{position:absolute;inset:0;width:100%;height:100%}
+.team .cap{position:absolute;left:18px;bottom:14px;font-size:12px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 0 40px}
+.stats div{padding:18px 20px;border-left:2px solid var(--c)}
+.stats b{display:block;font-size:34px;font-weight:820;letter-spacing:-.02em}
+.stats span{color:var(--muted);font-size:14.5px}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:12px 0 88px}
+.door-h{margin:0 0 -4px;font-size:21px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.door-h span{display:block;margin-top:4px;font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.door-h.two{grid-column:2/4}
+.door{position:relative;display:flex;flex-direction:column;padding:26px 26px 22px;border-radius:20px;background:var(--card);border:1px solid var(--rule);overflow:hidden;transition:border-color .2s,transform .2s}
+.door:hover{transform:translateY(-3px);border-color:var(--c)}
+.door::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+.door .tag{font-size:12px;font-weight:700;color:var(--c);letter-spacing:.06em;text-transform:uppercase}
+.door h3{font-size:23px;margin:8px 0 10px}
+.door p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.door .shot{margin:auto -26px -22px;height:160px;border-top:1px solid var(--rule);background:#0b1220 center top/cover no-repeat;overflow:hidden}
+.door .go{font-weight:700;font-size:15px;margin-bottom:18px}
+.door .go::after{content:" →"}
+.frame{border-radius:20px;border:1px solid var(--rule);overflow:hidden;background:#0b1220;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.frame iframe{display:block;width:100%;height:860px;border:0}
+.live{margin-top:30px;max-width:520px;padding:14px 16px 14px;border:1px solid var(--rule);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
+.live-top{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.live-top i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:пульс 1.8s infinite}
+.live-top b{color:var(--muted);font-weight:650}
+@keyframes пульс{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.live-row{display:flex;align-items:center;gap:10px;min-height:24px}
+.live-o{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c,#8f7bff)}
+.live-n{font-weight:700}
+.live-m{margin-left:auto;font-size:12px;color:var(--dim);border:1px solid var(--rule);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.live-d{color:var(--muted);font-size:15px;margin-top:4px;min-height:46px}
+.live .live-row,.live .live-d{transition:opacity .35s,transform .35s}
+.live.out .live-row,.live.out .live-d{opacity:0;transform:translateY(6px)}
+@media (max-width:1020px){ .hero{grid-template-columns:1fr;padding:40px 0 24px} .hero h1{font-size:42px} .stats{grid-template-columns:repeat(2,1fr)} .doors{grid-template-columns:1fr} .door-h.two{grid-column:auto;order:2;margin-top:18px} .doors>.door~.door{order:3} .frame iframe{height:640px} }
+@media (max-width:620px){ .hero h1{font-size:34px} .stats b{font-size:28px} .live-row{flex-wrap:wrap;gap:2px 10px} .live-o{width:100%} }
+</style>
+<section class="film" id="film" style="height:1590vh" aria-label="Фильм «Полёт от маяка»: ночь, агенты и утренний отчёт">
+  <div class="film-frame" style="background-image:url('файлы/смелый-визуал/общее/вход-арт.webp')">
+    <iframe data-src="файлы/смелый-визуал/маяк/index.html" title="Фильм: системы, которые работают, пока вы спите" tabindex="-1" aria-hidden="true"></iframe>
+    <div class="film-hint" aria-hidden="true"><i></i>Листайте вниз</div>
+    <a class="film-cta" href="https://wa.me/77064005043?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%82%D0%B0%D0%BA%20%D0%B6%D0%B5%2C%20%D0%BA%D0%B0%D0%BA%20%D0%B2%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%D0%B5%20%D0%BD%D0%B0%20%D1%81%D0%B0%D0%B9%D1%82%D0%B5%20GoodOk%20team." target="_blank" rel="noopener">Хочу так же — написать в WhatsApp</a>
+    <a class="film-skip" href="#posle">Пропустить фильм ↓</a>
+    <div class="film-bar"><i></i></div>
+  </div>
+</section>
+
+<main class="wrap" id="posle">
+<section class="hero">
+  <div>
+    <div class="kicker">ИИ-команды и сервисы для бизнеса</div>
+    <h1>Нейросети, которые работают <em>как&nbsp;отдел</em></h1>
+    <p class="lead">Собираем для бизнеса ИИ-команды и сервисы: кабинет продавца Kaspi, агентов для отчётов и закупки,
+      кассы и приложения для вашей повседневной работы.</p>
+    <div class="acts"><a class="btn main" href="#svyaz">Рассказать о задаче</a><a class="btn ghost" href="#fabrika">Посмотреть фабрику ↓</a></div>
+    <div class="live" data-live aria-live="off">
+      <div class="live-top"><i></i><span>Сейчас в демо-фабрике · <b>37</b> работают, <b>14</b> ждут задачи</span></div>
+      <div class="live-row"><span class="live-o"></span><span class="live-n"></span><span class="live-m"></span></div>
+      <div class="live-d"></div>
+      <script type="application/json">[{"о": "Что везти · Kaspi", "ц": "#2ec4b6", "н": "Аналитик ниш", "м": "Opus 5.5", "д": "Решает, стоит ли везти товар: спрос, конкуренты, отзывы, прикидка прибыли."}, {"о": "Продажи · Kaspi", "ц": "#f4a261", "н": "Отчётчик", "м": "без ИИ", "д": "Каждое утро собирает вчерашние заказы, рекламу и остатки."}, {"о": "Продажи · Kaspi", "ц": "#f4a261", "н": "Бухгалтер", "м": "Sonnet 5.5", "д": "Сверяет цифры до тенге: выручка, себестоимость, комиссия, прибыль."}, {"о": "Продажи · Kaspi", "ц": "#f4a261", "н": "Тестировщик CTR", "м": "Opus 5.5", "д": "Ищет, почему реже кликают, ставит тест обложки и считает «до / после»."}, {"о": "Продажи · Kaspi", "ц": "#f4a261", "н": "Сторож магазина", "м": "без ИИ", "д": "Следит за остатками, ценами конкурентов и товарами в минус."}, {"о": "Продажи · Kaspi", "ц": "#f4a261", "н": "Аналитик планёрки", "м": "Sonnet 5.5", "д": "Сводит неделю в лист к планёрке: строка на каждый товар."}, {"о": "Продажи · Kaspi", "ц": "#f4a261", "н": "Автобиддер", "м": "без ИИ", "д": "Держит цену в заданных рамках, когда конкуренты её двигают."}, {"о": "Что везти", "ц": "#2ec4b6", "н": "Снабженец", "м": "Sonnet 5.5", "д": "Ищет заводы в Китае и считает цену нашей партии."}, {"о": "Что везти", "ц": "#2ec4b6", "н": "Баер", "м": "Sonnet 5.5", "д": "Ведёт переписку с заводами: переводит, торгуется, просит документы."}, {"о": "Карточка · Kaspi", "ц": "#e76f9a", "н": "Автор карточки", "м": "Sonnet 5.5", "д": "Заполняет поля кабинета, пишет название и описание карточки."}, {"о": "Карточка · Kaspi", "ц": "#e76f9a", "н": "Дизайнер карточки Kaspi", "м": "Opus 5.5", "д": "Пишет ТЗ на слайды карточки и проверяет каждый рисунок."}, {"о": "Карточка товара", "ц": "#e76f9a", "н": "Паспортист", "м": "Opus 5.5", "д": "Собирает технический паспорт товара из документов завода."}, {"о": "Порядок и показ", "ц": "#5fb3f9", "н": "Контролёр", "м": "Haiku 5.5", "д": "Строгая проверка до показа людям: каждое утверждение — по источнику."}, {"о": "Порядок и показ", "ц": "#5fb3f9", "н": "Диспетчер задач", "м": "Sonnet 5.5", "д": "Заводит задачи на доске, записывает каждый шаг и вкладывает файлы."}, {"о": "Порядок и показ", "ц": "#5fb3f9", "н": "Журнал", "м": "без ИИ", "д": "Каждый понедельник считает, кто сколько сделал и сколько ушло лимита."}, {"о": "Порядок и показ", "ц": "#5fb3f9", "н": "Пульс сервера", "м": "без ИИ", "д": "Проверяет, что сервисы живы, и будит людей, если нет."}, {"о": "Порядок и показ", "ц": "#5fb3f9", "н": "Обновитель", "м": "без ИИ", "д": "Обновляет программы и навыки агентов."}, {"о": "Контент", "ц": "#9b8cff", "н": "Начальник цеха", "м": "Sonnet 5.5", "д": "Принимает заказ на ролик и раздаёт работу цеху."}, {"о": "Контент", "ц": "#9b8cff", "н": "Разведка", "м": "Sonnet 5.5", "д": "Ищет, какие ролики сейчас заходят в нише."}, {"о": "Контент", "ц": "#9b8cff", "н": "Сценарист", "м": "Sonnet 5.5", "д": "Пишет сценарий и раскадровку ролика."}, {"о": "Контент", "ц": "#9b8cff", "н": "Редактор", "м": "Sonnet 5.5", "д": "Сокращает и выправляет текст."}, {"о": "Контент", "ц": "#9b8cff", "н": "Критик", "м": "Opus 5.5", "д": "Смотрит глазами покупателя и возвращает с причиной, если скучно."}, {"о": "Контент", "ц": "#9b8cff", "н": "Монтажёр", "м": "Haiku 5.5", "д": "Собирает сцены и звук в готовый ролик."}, {"о": "Контент", "ц": "#9b8cff", "н": "Моушн-дизайнер", "м": "Sonnet 5.5", "д": "Придумывает сцены с движением и пишет на них ТЗ."}, {"о": "Контент", "ц": "#9b8cff", "н": "Студия", "м": "без ИИ", "д": "Чистит и сводит звук: голос, музыка, громкость."}, {"о": "Контент", "ц": "#9b8cff", "н": "Отгрузчик", "м": "Haiku 5.5", "д": "Выкладывает ролик на площадки в нужных размерах."}, {"о": "Продажи · WB-Ozon", "ц": "#f4a261", "н": "Финансы", "м": "Sonnet 5.5", "д": "Считает маржу WB-Ozon после всех комиссий и логистики."}, {"о": "Продажи · WB-Ozon", "ц": "#f4a261", "н": "Цены", "м": "Sonnet 5.5", "д": "Предлагает цену под конкурентов и маржу."}, {"о": "Продажи · WB-Ozon", "ц": "#f4a261", "н": "Остатки", "м": "Sonnet 5.5", "д": "Считает, на сколько дней хватит товара на складах."}, {"о": "Продажи · WB-Ozon", "ц": "#f4a261", "н": "Конкуренты", "м": "Sonnet 5.5", "д": "Каждый день сверяет цены и акции соседей по выдаче."}, {"о": "Продажи · WB-Ozon", "ц": "#f4a261", "н": "Заказы", "м": "Sonnet 5.5", "д": "Собирает заказы и возвраты за день."}, {"о": "Карточка · WB-Ozon", "ц": "#e76f9a", "н": "Дизайнер карточки Ozon", "м": "Opus 5.5", "д": "Пишет ТЗ на слайды под WB и Ozon и проверяет рисунки."}, {"о": "Карточка · WB-Ozon", "ц": "#e76f9a", "н": "Ревизор карточек", "м": "Sonnet 5.5", "д": "Сверяет карточки с паспортом и отзывами: не обещаем ли лишнего."}, {"о": "Отзывы · WB-Ozon", "ц": "#e9c46a", "н": "Куратор", "м": "Sonnet 5.5", "д": "Разбирает отзыв: брак, ошибка пользования или ожидания."}, {"о": "Отзывы · WB-Ozon", "ц": "#e9c46a", "н": "Ответ", "м": "Sonnet 5.5", "д": "Пишет ответ покупателю тоном бренда."}, {"о": "Отзывы · WB-Ozon", "ц": "#e9c46a", "н": "Бот отзывов", "м": "без ИИ", "д": "Забирает новые отзывы и публикует одобренные ответы."}, {"о": "Продажи", "ц": "#f4a261", "н": "Директор", "м": "Opus 5.5", "д": "Сводит продажи всех площадок и предлагает решения по цене и закупке."}]</script>
+    </div>
+  </div>
+  <div class="team" aria-label="Схема: пять нейросетей в центре раздают работу шести цехам">
+    <svg viewBox="0 0 600 540" id="team"></svg>
+    <div class="cap">Так устроена демо-фабрика: нейросети в центре, цеха вокруг</div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="rv" style="--c:var(--prod)"><b>17</b><span>разделов в кабинете GoodOk — от заказов до разбора конкурента</span></div>
+  <div class="rv" style="--c:var(--kart)"><b>17</b><span>уроков с видео: продавец разбирается без звонка в поддержку</span></div>
+  <div class="rv" style="--c:var(--gemini)"><b>3</b><span>компании, чьи нейросети работают в одной команде</span></div>
+  <div class="rv" style="--c:var(--codex)"><b>14</b><span>проектов: свои продукты и разработка под заказ</span></div>
+</section>
+
+<section class="doors">
+  <h2 class="door-h one">Готовый кабинет <span>подключаете магазин и пользуетесь</span></h2>
+  <h2 class="door-h two">Делаем под вас <span>обсуждаем задачу, этапы и цену</span></h2>
+  <a class="door rv" href="goodok.html" style="--c:var(--prod)">
+    <div class="tag">Для продавцов Kaspi</div><h3>GoodOk</h3>
+    <p>Заказы, прибыль с каждого товара, реклама и цены в одном кабинете. Видно, сколько осталось после закупки, комиссии и рекламы.</p>
+    <div class="go">Посмотреть GoodOk</div>
+    <div class="shot" style="background-image:url('файлы/снимки-goodok/разделы/04-юнит-экономика.jpg')"></div>
+  </a>
+  <a class="door rv" href="fabrika.html" style="--c:var(--gemini)">
+    <div class="tag">Агенты под ключ</div><h3>ИИ-фабрика</h3>
+    <p>Агенты готовят отчёт магазина, разбирают нишу, ищут поставщиков в Китае и собирают карточку товара. Каждый знает свою часть работы.</p>
+    <div class="go">Открыть фабрику</div>
+    <div class="shot"><svg viewBox="0 0 400 190" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect x="20" y="22" width="110" height="48" rx="10" fill="#101a2b" stroke="#2ec4b6"/><rect x="32" y="36" width="62" height="7" rx="3.5" fill="#2ec4b6" opacity=".85"/><rect x="32" y="50" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="150" y="22" width="110" height="48" rx="10" fill="#101a2b" stroke="#f4a261"/><rect x="162" y="36" width="62" height="7" rx="3.5" fill="#f4a261" opacity=".85"/><rect x="162" y="50" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="280" y="22" width="110" height="48" rx="10" fill="#101a2b" stroke="#e76f9a"/><rect x="292" y="36" width="62" height="7" rx="3.5" fill="#e76f9a" opacity=".85"/><rect x="292" y="50" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="20" y="118" width="110" height="48" rx="10" fill="#101a2b" stroke="#e9c46a"/><rect x="32" y="132" width="62" height="7" rx="3.5" fill="#e9c46a" opacity=".85"/><rect x="32" y="146" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="150" y="118" width="110" height="48" rx="10" fill="#101a2b" stroke="#9b8cff"/><rect x="162" y="132" width="62" height="7" rx="3.5" fill="#9b8cff" opacity=".85"/><rect x="162" y="146" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="280" y="118" width="110" height="48" rx="10" fill="#101a2b" stroke="#5fb3f9"/><rect x="292" y="132" width="62" height="7" rx="3.5" fill="#5fb3f9" opacity=".85"/><rect x="292" y="146" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="150" y="80" width="100" height="30" rx="10" fill="#0e1829" stroke="#8f7bff"/><circle cx="172" cy="95" r="6" fill="#f08a4b"/><circle cx="192" cy="95" r="6" fill="#f08a4b"/><circle cx="212" cy="95" r="6" fill="#2fc59a"/><circle cx="232" cy="95" r="6" fill="#8f7bff"/><path d="M75 70v25h75M205 70v10M335 70v25h-85M75 118v-23M335 118v-23M205 110v8" stroke="#8f7bff" stroke-width="2" fill="none" opacity=".6"/></svg></div>
+  </a>
+  <a class="door rv" href="proekty.html" style="--c:var(--codex)">
+    <div class="tag">Под ваш процесс</div><h3>Разработка под заказ</h3>
+    <p>Касса для автосервиса, приложение для студии, бот для WhatsApp, учёт стройматериалов по фото. Делаем под то, как вы уже работаете.</p>
+    <div class="go">Смотреть проекты</div>
+    <div class="shot" style="padding:12px 14px 0"><div class="mock" style="--c:#e9c46a">
+  <div class="mh">Касса · бокс 2 <small>заказ-наряд №184</small></div>
+  <div class="row"><span>Замена масла двигателя</span><span>6 000 ₸</span></div>
+  <div class="row"><span>Масло 5W-30, 4 л</span><span>18 900 ₸</span></div>
+  <div class="row"><span>Фильтр масляный</span><span>3 200 ₸</span></div>
+  <div class="row ok"><span><b>Итого</b> · мастер: бокс 2</span><span class="g">28 100 ₸</span></div>
+  <div class="btns"><span class="p">Принять оплату</span><span>Наклейка ТО</span></div>
+  <div class="cap">макет, демо-данные</div></div></div>
+  </a>
+</section>
+</main>
+
+<section class="block" id="goodok"><div class="wrap">
+  <div class="head rv"><div><div class="kicker c" style="--c:var(--prod)">GoodOk для Kaspi</div>
+    <h2>Кабинет, в котором видно, сколько осталось после всех расходов</h2>
+    <p>Экраны GoodOk показаны на примере магазина. Они сменяются автоматически. Чтобы посмотреть нужный экран, нажмите на название раздела.</p></div></div>
+  <div data-tabs class="rv">
+  <div class="tabs"><button class="on">Обзор</button><button>Юнит-экономика</button><button>Партии</button><button>Реклама</button></div>
+  <div class="showcase">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span>Обзор магазина</span></div><img loading="lazy" decoding="async" src="файлы/снимки-goodok/разделы/01-обзор-магазина.jpg" data-zoom alt="Экран GoodOk"></div>
+    <div class="say"><b>Что требует внимания — первым делом</b><p>Кабинет сам собирает проблемы магазина: товар без себестоимости, реклама без заказов, остаток на исходе. Ниже — прибыль, выручка, заказы и реклама за месяц.</p><a class="btn ghost" href="goodok.html">Все разделы GoodOk →</a><div class="demo-tag" style="margin-top:14px">демо-магазин, цифры выдуманы</div></div>
+  </div>
+  <script type="application/json">[{"img": "файлы/снимки-goodok/разделы/01-обзор-магазина.jpg", "url": "Обзор магазина", "t": "Что требует внимания — первым делом", "p": "Кабинет сам собирает проблемы магазина: товар без себестоимости, реклама без заказов, остаток на исходе. Ниже — прибыль, выручка, заказы и реклама за месяц."}, {"img": "файлы/снимки-goodok/разделы/04-юнит-экономика.jpg", "url": "Юнит-экономика", "t": "Прибыль со штуки по каждому товару", "p": "Закупка, комиссия Kaspi, доставка, налог и реклама — и сколько остаётся с одной проданной штуки."}, {"img": "файлы/снимки-goodok/разделы/08-партии.jpg", "url": "Партии закупки", "t": "Себестоимость по партиям", "p": "Товар приходит партиями по разной цене. Прибыль заказа считается от той партии, из которой он ушёл."}, {"img": "файлы/снимки-goodok/разделы/10-реклама.jpg", "url": "Реклама", "t": "Расходы на рекламу и продажи", "p": "Здесь видны рекламные кампании, расходы, их доля в выручке и кликабельность. По этим цифрам можно оценить, окупается ли реклама."}]</script>
+</div>
+  <div class="razbor rv"><p><b>Продаёте на Kaspi?</b> Пришлите ссылку на магазин. Посмотрим карточки, цены и отзывы и напишем, что поправить первым.</p>
+    <a class="btn main" href="#svyaz" data-tema="Разбор магазина">Бесплатный разбор магазина</a></div>
+</div></section>
+
+<section class="block" id="fabrika"><div class="wrap">
+  <div class="head rv"><div><div class="kicker c" style="--c:var(--gemini)">Фабрика вживую</div>
+    <h2>Посмотрите, как агенты передают работу друг другу</h2>
+    <p>Выберите сценарий, например «Новый товар → карточка Kaspi», и фабрика покажет каждый шаг: кто начал, какая нейросеть
+      делала работу, что передали дальше. Одну и ту же фабрику можно смотреть мозгом, схемой, городом или офисом.</p></div>
+    <a class="btn ghost" href="fabrika.html">Подробнее о фабрике →</a></div>
+  <div class="fab-vidy rv" role="group" aria-label="Вид фабрики"><button type="button" aria-pressed="true" data-src="файлы/фабрика-демо/мозг-3d/index.html" data-vid="">Мозг</button><button type="button" aria-pressed="false" data-src="файлы/фабрика-демо/три-вида/готово/фабрика.html" data-vid="схема">Схема</button><button type="button" aria-pressed="false" data-src="файлы/фабрика-демо/три-вида/готово/фабрика.html" data-vid="город">Город</button><button type="button" aria-pressed="false" data-src="файлы/фабрика-демо/три-вида/готово/фабрика.html" data-vid="офис">Офис</button></div>
+  <div class="frame rv"><iframe src="файлы/фабрика-демо/мозг-3d/index.html" title="Демо-фабрика ИИ-агентов" loading="lazy"></iframe></div>
+  <div class="note">Демонстрационные данные: магазины, лимиты и число дел вымышлены.</div>
+</div></section>
+
+<section class="block" id="proekty"><div class="wrap">
+  <div class="head rv"><div><div class="kicker">Проекты</div><h2>Что мы уже построили</h2>
+    <p>Свои продукты и работы на заказ. Имён заказчиков нет: рассказываем задачу и то, как её решили.</p></div></div>
+  <div class="cards"><a class="pcard rv" data-g="kaspi" style="--c:var(--prod)" href="goodok.html"><div class="pic" style="background-image:url('файлы/снимки-goodok/разделы/01-обзор-магазина.jpg')"></div><div class="body"><div class="tag">Свой продукт · Kaspi</div><h3>GoodOk</h3><p>Кабинет продавца Kaspi: заказы, прибыль с каждого товара, реклама и цены. 17 разделов и 17 уроков с видео.</p><div class="go">Подробнее</div></div></a><a class="pcard rv" data-g="kaspi ии" style="--c:var(--gemini)" href="fabrika.html"><div class="pic"><svg viewBox="0 0 400 190" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect x="20" y="22" width="110" height="48" rx="10" fill="#101a2b" stroke="#2ec4b6"/><rect x="32" y="36" width="62" height="7" rx="3.5" fill="#2ec4b6" opacity=".85"/><rect x="32" y="50" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="150" y="22" width="110" height="48" rx="10" fill="#101a2b" stroke="#f4a261"/><rect x="162" y="36" width="62" height="7" rx="3.5" fill="#f4a261" opacity=".85"/><rect x="162" y="50" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="280" y="22" width="110" height="48" rx="10" fill="#101a2b" stroke="#e76f9a"/><rect x="292" y="36" width="62" height="7" rx="3.5" fill="#e76f9a" opacity=".85"/><rect x="292" y="50" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="20" y="118" width="110" height="48" rx="10" fill="#101a2b" stroke="#e9c46a"/><rect x="32" y="132" width="62" height="7" rx="3.5" fill="#e9c46a" opacity=".85"/><rect x="32" y="146" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="150" y="118" width="110" height="48" rx="10" fill="#101a2b" stroke="#9b8cff"/><rect x="162" y="132" width="62" height="7" rx="3.5" fill="#9b8cff" opacity=".85"/><rect x="162" y="146" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="280" y="118" width="110" height="48" rx="10" fill="#101a2b" stroke="#5fb3f9"/><rect x="292" y="132" width="62" height="7" rx="3.5" fill="#5fb3f9" opacity=".85"/><rect x="292" y="146" width="40" height="6" rx="3" fill="#3a4a63"/><rect x="150" y="80" width="100" height="30" rx="10" fill="#0e1829" stroke="#8f7bff"/><circle cx="172" cy="95" r="6" fill="#f08a4b"/><circle cx="192" cy="95" r="6" fill="#f08a4b"/><circle cx="212" cy="95" r="6" fill="#2fc59a"/><circle cx="232" cy="95" r="6" fill="#8f7bff"/><path d="M75 70v25h75M205 70v10M335 70v25h-85M75 118v-23M335 118v-23M205 110v8" stroke="#8f7bff" stroke-width="2" fill="none" opacity=".6"/></svg></div><div class="body"><div class="tag">Свой продукт · ИИ</div><h3>ИИ-фабрика</h3><p>Агенты собирают отчёт магазина, разбирают нишу, проверяют рекламу и готовят карточку товара. Нейросети разных компаний в одной команде.</p><div class="go">Подробнее</div></div></a><a class="pcard rv" data-g="kaspi ии" style="--c:var(--vezti)" href="p-postavshiki.html"><div class="pic" style="background-image:url('файлы/исходники/goodok-site/public/shots/supplier-search.png')"></div><div class="body"><div class="tag">Инструмент закупщика</div><h3>Поиск поставщиков</h3><p>Ищет товар на Alibaba и 1688, сравнивает предложения и считает, окупится ли партия.</p><div class="go">Подробнее</div></div></a><a class="pcard rv" data-g="сервис" style="--c:var(--kart)" href="p-potok.html"><div class="pic" style="padding:14px"><div class="mock" style="--c:#e76f9a">
+  <div class="mh">Тренер · сегодня <small>группа «Начинающие», 18:00</small></div>
+  <div class="row ok"><span>Ученик 1 · абонемент 8 из 12</span><span class="g">был</span></div>
+  <div class="row ok"><span>Ученик 2 · абонемент 3 из 8</span><span class="g">был</span></div>
+  <div class="row bad"><span>Ученик 3 · абонемент закончился</span><span class="r">долг</span></div>
+  <div class="row"><span>Ученик 4 · разовое занятие</span><span>—</span></div>
+  <div class="btns"><span class="p">Отметить посещения</span><span>Сводка владельца</span></div>
+  <div class="cap">макет, демо-данные</div></div></div><div class="body"><div class="tag">На заказ · студии</div><h3>Поток</h3><p>Приложение для студии движения: тренеры отмечают занятия, владелец видит группы, абонементы, оплаты и долги.</p><div class="go">Подробнее</div></div></a><a class="pcard rv" data-g="сервис" style="--c:var(--otz)" href="p-magnat.html"><div class="pic" style="padding:14px"><div class="mock" style="--c:#e9c46a">
+  <div class="mh">Касса · бокс 2 <small>заказ-наряд №184</small></div>
+  <div class="row"><span>Замена масла двигателя</span><span>6 000 ₸</span></div>
+  <div class="row"><span>Масло 5W-30, 4 л</span><span>18 900 ₸</span></div>
+  <div class="row"><span>Фильтр масляный</span><span>3 200 ₸</span></div>
+  <div class="row ok"><span><b>Итого</b> · мастер: бокс 2</span><span class="g">28 100 ₸</span></div>
+  <div class="btns"><span class="p">Принять оплату</span><span>Наклейка ТО</span></div>
+  <div class="cap">макет, демо-данные</div></div></div><div class="body"><div class="tag">На заказ · автосервис</div><h3>Магнат</h3><p>Касса и учёт автосервиса: заказы по боксам, склад, зарплаты, заказ-наряд. Плюс планшет менеджера и бот WhatsApp.</p><div class="go">Подробнее</div></div></a><a class="pcard rv" data-g="отрасль ии" style="--c:var(--prod)" href="p-matkontrol.html"><div class="pic" style="padding:14px"><div class="mock" style="--c:#f4a261">
+  <div class="mh">Накладная № 2291 · фото <small>объект «Дом 3»</small></div>
+  <div class="row ok"><span>Кирпич М150</span><span>1 200 шт</span></div>
+  <div class="row warn"><span>Цемент М400 · проверьте</span><span class="y">40 меш.?</span></div>
+  <div class="row ok"><span>Арматура 12 мм</span><span>0,8 т</span></div>
+  <div class="row"><span>По смете осталось: цемент</span><span>120 меш.</span></div>
+  <div class="btns"><span class="p">Подтвердить накладную</span><span>В журнал</span></div>
+  <div class="cap">макет, демо-данные</div></div></div><div class="body"><div class="tag">На заказ · стройка</div><h3>МатКонтрол</h3><p>Сфотографировал накладную — поставка попала в журнал объекта и сверилась со сметой.</p><div class="go">Подробнее</div></div></a></div><div style="text-align:center;margin-top:28px"><a class="btn ghost" href="proekty.html">Все 14 проектов с фильтром →</a></div>
+</div></section>
+
+<section class="block" id="kak"><div class="wrap">
+  <div class="head rv"><div><div class="kicker">Как работаем</div><h2>Платите частями — за каждый сданный этап</h2>
+    <p>Цену и этапы фиксируем в договоре до начала работ. Исходный код передаём полностью.</p></div></div>
+  <div class="steps" style="--n:5"><div class="st rv" style="--c:var(--codex)"><b>Разбираем задачу</b><span>Один разговор: как бизнес работает сейчас и где теряются время и деньги. Называем цену и этапы.</span><br><span class="pay">бесплатно</span></div><div class="st rv" style="--c:var(--codex)"><b>Прототип и договор</b><span>Вы видите, как будет выглядеть и работать продукт, до начала разработки.</span><br><span class="pay">30% предоплата</span></div><div class="st rv" style="--c:var(--codex)"><b>Первая версия</b><span>Рабочая версия на ваших задачах. Правки вносим по ходу работы.</span><br><span class="pay">30% после сдачи</span></div><div class="st rv" style="--c:var(--codex)"><b>Проверка на ваших данных</b><span>Продукт работает на настоящих данных. Принимаете, когда всё сходится.</span><br><span class="pay">40% после проверки</span></div><div class="st rv" style="--c:var(--codex)"><b>Запуск и поддержка</b><span>Передаём исходный код, обучаем команду. Первый месяц поддержки бесплатно.</span><br><span class="pay">месяц поддержки бесплатно</span></div></div>
+  <div style="height:28px"></div>
+  <div class="princ"><div class="rv"><b>Считаем до прибыли</b><span>Любая цифра у нас доведена до денег, которые остаются. Если данных не хватает, говорим прямо.</span></div><div class="rv"><b>Код ваш</b><span>Исходный код передаём полностью. Развивать продукт можно с нами или без нас.</span></div><div class="rv"><b>Сначала работает</b><span>Каждый продукт сначала решает одну задачу до конца, потом растёт.</span></div><div class="rv"><b>Отвечает автор</b><span>На ваши вопросы отвечает сам разработчик.</span></div></div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="head rv"><div><div class="kicker">Частые вопросы</div></div></div>
+  <div class="faq"><details class="rv" open><summary>Сколько это стоит?</summary><p>Зависит от задачи. Расскажите, что нужно, — назовём цену и этапы после первого разговора. Он бесплатный.</p></details><details class="rv"><summary>Как устроена оплата?</summary><p>Тремя платежами: 30% предоплата, 30% после сдачи первой версии, 40% после проверки на ваших данных.</p></details><details class="rv"><summary>Кому принадлежит код?</summary><p>Вам. Исходный код передаём полностью, продукт можно развивать с нами или без нас.</p></details><details class="rv"><summary>Что после запуска?</summary><p>Первый месяц поддержки бесплатно. Дальше — по договору сопровождения: правки, доработки, обновления.</p></details><details class="rv"><summary>Вы работаете только с Kaspi?</summary><p>Нет. GoodOk и агенты сделаны для продавцов Kaspi, а касса автосервиса, приложение для студии, учёт стройки и планер к Kaspi не привязаны. «МП Приборка» работает с Ozon и Wildberries.</p></details><details class="rv"><summary>Можно сначала посмотреть?</summary><p>Да. Здесь можно посмотреть фабрику в работе и экраны GoodOk на примере магазина. В каталоге кнопка «Подробнее» открывает страницу проекта, а «Что умеет» раскрывает карточку.</p></details></div>
+</div></section>
+
+<section class="block final" id="svyaz"><div class="wrap rv">
+  <h2>Расскажите, что хотите упростить</h2>
+  <p>Опишите задачу в двух словах. Ответим, как её можно решить, и предложим, с чего начать.</p>
+  <form class="ask" data-proekt="" data-wa="https://wa.me/77064005043" data-tg="https://t.me/+77064005043" onsubmit="return false">
+    <div class="ask-q">Что нужно?</div>
+    <div class="ask-chips"><button type="button">Кабинет для Kaspi</button><button type="button">Разбор магазина</button><button type="button">ИИ-агенты</button><button type="button">Приложение или бот</button><button type="button">Другое</button></div>
+    <textarea rows="3" maxlength="600" aria-label="Опишите задачу своими словами" placeholder="Например: продаю на Kaspi, хочу видеть прибыль по каждому товару"></textarea>
+    <div class="acts">
+      <a class="btn wa" href="https://wa.me/77064005043" data-ask="wa">Открыть WhatsApp</a>
+      <a class="btn tg" href="https://t.me/+77064005043" data-ask="tg">Telegram</a>
+    </div>
+    <div class="ask-note">В WhatsApp откроется черновик. В Telegram текст нужно вставить в чат. Отправляете сообщение вы.</div>
+  </form>
+  <div class="tel">или позвоните: <a href="tel:+77064005043">+7 706 400 50 43</a> · отвечает тот, кто пишет код</div>
+</div></section>
+
+<footer class="site"><div class="wrap">
+  <a class="logo" href="index.html"><i></i>GoodOk team</a>
+  <a href="goodok.html">GoodOk</a><a href="fabrika.html">ИИ-фабрика</a><a href="proekty.html">Проекты</a><a href="index.html#kak">Как работаем</a>
+  <a href="tel:+77064005043">+7 706 400 50 43</a>
+  <span>© 2026 GoodOk team</span>
+</div></footer>
+<a class="fab" href="https://wa.me/77064005043?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20GoodOk%20team." aria-label="Написать в WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5l-.6-.4z"/></svg><span>WhatsApp</span></a>
+<script src="сайт.js?v=c1c28b3f"></script>
+<script>
+// «Команда» на первом экране: 5 нейросетей в центре, 6 цехов по кругу, по проводам бегут задачи.
+(function(){
+  const NS='http://www.w3.org/2000/svg', svg=document.getElementById('team');
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const cx=300, cy=268;
+  const ИИ=[['Клод',css('--claude'),-58,-34],['Клод 2',css('--claude'),58,-34],['Codex',css('--codex'),-58,34],['Codex 2',css('--codex'),58,34],['Gemini',css('--gemini'),0,0]];
+  const ЦЕХА=[['Что везти','--vezti'],['Продажи','--prod'],['Карточка','--kart'],['Отзывы','--otz'],['Контент','--kont'],['Порядок','--por']];
+  const R=200, пути=[];
+  ЦЕХА.forEach(([имя,v],i)=>{
+    const a=-Math.PI/2+i*Math.PI/3, x=cx+R*1.2*Math.cos(a), y=cy+R*Math.sin(a)*0.92, c=css(v);
+    let d;
+    if (Math.abs(x-cx)<10) { const sy=y<cy?cy-78:cy+78; d=`M${cx},${sy} L${x},${y}`; }
+    else { const sx=x<cx?cx-112:cx+112, sy=cy+Math.max(-48,Math.min(48,(y-cy)*.5)), mx=(sx+(x<cx?x+62:x-62))/2;
+           d=`M${sx},${sy} L${mx},${sy} L${mx},${y} L${x<cx?x+62:x-62},${y}`; }
+    el('path',{d,stroke:c,'stroke-width':2,fill:'none',opacity:.45});
+    пути.push([d,c]);
+    const g=el('g',{});
+    el('rect',{x:x-62,y:y-20,width:124,height:40,rx:11,fill:'#101a2b',stroke:c,'stroke-width':1.5},g);
+    el('circle',{cx:x-44,cy:y,r:5,fill:c},g);
+    const t=el('text',{x:x-32,y:y+5,fill:'#e8eef9','font-size':15,'font-weight':650},g); t.textContent=имя;
+  });
+  пути.forEach(([d,c],i)=>{
+    const p=el('circle',{r:4.5,fill:c});
+    const m=el('animateMotion',{dur:(2.6+i*.35)+'s',repeatCount:'indefinite',path:d,begin:(i*.4)+'s'},p);
+    if(i%2) m.setAttribute('keyPoints','1;0'), m.setAttribute('keyTimes','0;1'), m.setAttribute('calcMode','linear');
+  });
+  el('rect',{x:cx-112,y:cy-78,width:224,height:156,rx:22,fill:'#0e1829',stroke:'#3a5480','stroke-width':1.2});
+  ИИ.forEach(([имя,c,dx,dy])=>{
+    const x=cx+dx,y=cy+dy;
+    el('circle',{cx:x,cy:y,r:30,fill:c,opacity:.16});
+    const k=el('circle',{cx:x,cy:y,r:20,fill:'#0d1626',stroke:c,'stroke-width':2.5});
+    el('animate',{attributeName:'r',values:'20;22;20',dur:'2.4s',repeatCount:'indefinite',begin:(dx+dy)/100+'s'},k);
+    const t=el('text',{x,y:y+4,'text-anchor':'middle',fill:c,'font-size':10.5,'font-weight':700}); t.textContent=имя;
+  });
+})();
+</script>
+</body>
+</html>

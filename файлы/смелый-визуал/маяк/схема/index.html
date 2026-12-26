@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фабрика ИИ · «Жайлау Home»</title>
+<!--поиск-->
+<style>
+:root {
+  color-scheme: dark;
+  font: 15px/1.4 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f0f4fd; background: #090e19;
+  --muted: #acb9cf; --rule: #2b374b; --accent: #a7c9ff; --risk: #ff9b9d;
+  --card: #141f30; --edge: #566c8c; --track: #303e54;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, p, dl, dd, ul { margin: 0; }
+button, select, a { color: inherit; font: inherit; }
+button, select { cursor: pointer; }
+button { background: none; border: 0; }
+a { text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid #ebf6ff; outline-offset: 3px; }
+::selection { background: #b3cbff; color: #0c1321; }
+main { padding-inline: clamp(14px, 2vw, 40px); }
+.first-screen { height: 100svh; min-height: 690px; padding: 17px 0 16px; display: flex; flex-direction: column; }
+.masthead, .section-head, .toolbar, .route-tabs, .options, .step-buttons, .legend, .key, .jump, .control {
+  display: flex; align-items: center;
+}
+.masthead, .section-head { justify-content: space-between; gap: 16px; }
+.masthead { padding: 0 1px 16px; }
+.brand { display: flex; align-items: center; gap: 13px; }
+.brand-mark { width: 43px; height: 43px; color: #b0cdff; }
+h1 { font-size: clamp(25px, 2vw, 32px); line-height: 1.15; letter-spacing: -.035em; }
+.subtitle { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.jump { gap: 8px; font-size: 14px; font-weight: 550; color: #c6d6ed; text-decoration: none; }
+.jump:hover { color: white; text-decoration: underline; }
+.icon { width: 18px; height: 18px; flex: none; }
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  border: 1px solid var(--rule); border-radius: 16px; background: #0e1522; overflow: clip; }
+/* плашка инструментов плавает поверх карты, в правом нижнем углу */
+.stage { grid-row: 1; grid-column: 1; }
+/* значки в столбик у правого края карты — там свободная полоса, карточки не закрывает */
+.toolbar { grid-row: 1; grid-column: 1; align-self: end; justify-self: end; z-index: 3; margin: 8px; padding: 4px; gap: 4px; flex-direction: column;
+  border: 1px solid #2f3d52; border-radius: 10px; background: color-mix(in srgb, #0e1522 88%, transparent); backdrop-filter: blur(6px); flex-wrap: nowrap; }
+.toolbar .map-count, .toolbar .options:empty { display: none; }
+.toolbar .options { margin-left: 0; }
+.toolbar .strip-tools { margin-left: 0; gap: 4px; flex-direction: column; order: 0; }
+.toolbar .zoom { flex-direction: column; }
+.toolbar .control, .toolbar .zoom .control { width: 32px; min-height: 32px; padding: 0; }
+.toolbar .legend-box summary { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; list-style: none; border: 1px solid #36445b; border-radius: 7px; background: #141e2e; font-weight: 700; }
+.toolbar .legend-box summary::-webkit-details-marker { display: none; }
+.toolbar .legend-box .legend { bottom: 0; right: calc(100% + 10px); }
+/* под картой — компактно: сценарии по отделам слева, «слайд» шага справа */
+.deck { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 38%); border-top: 1px solid var(--rule); min-height: 0; }
+.deck .route-tabs { display: grid; grid-template-columns: var(--route-cols, repeat(4, minmax(0, 1fr))); align-items: start; gap: 6px; padding: 8px 10px; }
+.route-group-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.route-group-items.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.route-group-items .control { justify-content: flex-start; min-width: 0; min-height: 25px; padding: 2px 7px; gap: 5px; font-size: 12.5px; text-align: left; line-height: 1.15; border-radius: 6px; }
+.route-group-items .control .icon { width: 12px; height: 12px; }
+.deck .strip { border-top: 0; border-left: 1px solid var(--rule); flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; padding: 11px 16px; }
+.strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.strip-head .status { margin: 0; font-size: 15px; font-weight: 700; color: var(--accent, #e4edf8); }
+.counter { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.counter .price { color: #f4ddb0; font-weight: 650; cursor: help; }
+.progress { display: flex; gap: 3px; }
+.progress[hidden], .hop[hidden] { display: none; }
+.progress i { flex: 1; height: 4px; border-radius: 2px; background: #2a3546; }
+.progress i.done { background: color-mix(in srgb, var(--accent) 50%, #2a3546); }
+.progress i.now { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.hop { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.hop-chip { padding: 2px 9px; border-radius: 6px; border: 1px solid var(--accent, #7c9ebf); color: #eef4fc; font-size: 13px; font-weight: 650;
+  background: color-mix(in srgb, var(--accent, #7c9ebf) 16%, #101826); }
+.hop .arrow { color: var(--muted); font-size: 14px; }
+.hop .tag { padding: 2px 8px; border-radius: 6px; border: 1px solid #36445b; font-size: 12px; color: #c9d5e6; }
+.deck .strip-text { font-size: 14px; }
+.strip-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; flex-wrap: wrap; }
+.deck .cost { display: block; flex: 1 1 150px; }
+.deck .cost[hidden] { display: none; }
+.deck .cost b { font-size: 13px; }
+.deck .cost small { display: block; font-size: 12px; }
+.deck .step-buttons { gap: 5px; margin-left: auto; }
+.deck .step-buttons .control { min-height: 30px; padding: 4px 10px; font-size: 13px; }
+.route-tabs, .options, .step-buttons { gap: 7px; flex-wrap: wrap; }
+.options { margin-left: auto; }
+.control, select { min-height: 34px; padding: 6px 13px; border: 1px solid #36445b; border-radius: 7px;
+  font-size: 14px; font-weight: 540; color: #d3ddef; background: #141e2e; gap: 7px; justify-content: center; }
+.control:hover, select:hover { background: #202e43; border-color: #7586a0; }
+.control[aria-pressed="true"], select.chosen, .forward { color: #101b31; background: #c2d7ff; border-color: #d1e1ff; }
+.control[aria-pressed="true"]:hover, .forward:hover { background: #d7e6ff; }
+.control:disabled { cursor: default; color: #95a3ba; background: #101722; border-color: #2c384b; }
+.control .icon { width: 15px; height: 15px; }
+.options .issues { color: var(--risk); }
+.issues[aria-pressed="true"] { background: #3a232e; border-color: #d77785; }
+.options .issues[aria-pressed="true"]:hover { background: #4a2c38; }
+select { max-width: 235px; }
+.stage { min-height: 0; position: relative; isolation: isolate; }
+.pan { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+.pan::-webkit-scrollbar { display: none; }
+.pan.loose { cursor: grab; }
+.pan.held { cursor: grabbing; user-select: none; }
+.board { position: relative; overflow: hidden; min-width: 100%; min-height: 100%; background: #0b1220; }
+.zoom { display: flex; gap: 4px; }
+.zoom .control { width: 34px; min-height: 32px; padding: 0; }
+.shot .zoom { display: none; }
+.big { overflow: hidden; }
+.big .first-screen { position: fixed; inset: 0; z-index: 20; height: auto; min-height: 0; padding: 0; background: #090e19; }
+.big .masthead { display: none; }
+.big .workspace { border: 0; border-radius: 0; }
+.field { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; isolation: isolate; display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .96fr) repeat(2, minmax(0, 1fr));
+  grid-template-rows: max-content; grid-auto-rows: auto;
+  align-items: center; align-content: stretch; gap: 14px clamp(48px,4.5vw,88px); padding: 19px 27px 21px;
+  background-color: #0c1421; background-image: radial-gradient(circle, #9fb7cf24 .75px, transparent 1px);
+  background-size: 16px 16px; }
+.wires { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; z-index: -1; }
+.slot { position: relative; min-width: 0; }
+.dept-heading { margin: 0; font-size: 14px; min-width: 0; }
+.dept-toggle { width: 100%; padding: 5px 2px 7px; display: flex; align-items: center; gap: 6px; text-align: left;
+  border-bottom: 1px solid var(--edge); color: var(--accent); line-height: 1.2; font-weight: 650; }
+.dept-toggle:hover, .dept-toggle[aria-pressed="true"] { background: var(--card); border-color: var(--accent); }
+.team-size { margin-left: auto; font-size: 12px; font-weight: 550; font-variant-numeric: tabular-nums; }
+.node { pointer-events: auto; position: relative; width: 100%; display: flex; align-items: center; justify-content: center;
+  color: #f0f3fb; border: 1px solid var(--edge); border-radius: 10px; background: var(--card);
+  box-shadow: 0 5px 13px #02061150, 0 0 13px color-mix(in srgb, var(--accent) 9%, transparent); }
+.node:hover, .node.selected, .node.recipient { border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 20px color-mix(in srgb, var(--accent) 28%, transparent); }
+.node strong { font-size: 16px; font-weight: 650; line-height: 1.12; }
+.staff { min-height: 72px; padding: 9px 12px; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; }
+.staff-meta { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1px 5px; }
+.staff-meta .model, .share { padding: 0; background: none; border: none; font-weight: 450; font-size: 12px; line-height: 1.25; white-space: nowrap; }
+.staff-meta .model { color: #c4cedc; }
+.share { color: var(--accent); font-variant-numeric: tabular-nums; }
+.state { --ink: #a6b4c7; display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+  color: var(--ink); font-size: 12px; line-height: 1.3; font-weight: 550; }
+.state::before { content: ""; flex: none; width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
+.state.ready { --ink: #92d9b8; } .ready::before { background: currentColor; }
+.state.trial { --ink: #f2cb83; } .trial::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.state.draft { --ink: #dfb4f0; } .draft::before { border-radius: 1px; transform: rotate(45deg); }
+.state.missing { --ink: #f3aaa1; } .missing::before { border-radius: 1px; background: linear-gradient(135deg, transparent 43%, currentColor 45% 55%, transparent 57%); }
+.node.is-draft, .node.is-missing { border-style: dashed; background: color-mix(in srgb, var(--card) 47%, #121922); }
+.node.is-missing strong { color: #d4dae3; }
+.caption, .note { font-size: 13px; line-height: 1.25; }
+.track { display: block; flex: 1; height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.fill { display: block; height: 100%; width: var(--share); border-radius: inherit; background: var(--accent); }
+.note { color: #adbed1; }
+.note.warning { color: var(--risk); }
+.actor { gap: 8px; padding: 10px; min-height: 42px; }
+.actor .icon { color: var(--accent); }
+.owner, .manager { width: fit-content; max-width: 100%; margin-inline: auto; padding-inline: 13px; }
+.manager .icon { width: 16px; }
+.foreman { min-height: 130px; padding: 13px 6px; flex-direction: column; gap: 5px;
+  --accent: #c8dbf1; border-color: #7c9ebf; background: radial-gradient(ellipse at top, #30445e, #192a40 85%);
+  box-shadow: 0 0 0 4px #8bb4e10c, 0 5px 26px #02071265; }
+.foreman strong { font-size: clamp(21px, 1.6vw, 27px); letter-spacing: -.03em; }
+.caption { color: #c9d9ed; }
+.helper { width: fit-content; max-width: 100%; margin: auto; display: grid; grid-template-columns: auto auto;
+  padding: 8px 13px; gap: 4px 7px; }
+.helper .model { grid-column: 1 / -1; justify-self: center; }
+.dim, .stalled { --accent: #8092aa; --track: #2a3546; --edge: #344154; }
+.node.dim, .node.stalled { color: #96a3b7; background: #101826; border-color: #344154; box-shadow: none; }
+.node.dim :is(.note, small, .caption, .icon), .node.stalled :is(.note, small, .caption, .icon) { color: #94a2b7; }
+.node.dim .fill, .node.stalled .fill { background: #7d8da3; }
+.muted-heading { color: #93a0b5; }
+.stall-tag, .badges { position: absolute; z-index: 2; right: 7px; top: -10px; }
+.stall-tag { padding: 1px 7px; border: 1px solid #708099; border-radius: 4px; background: #212d40;
+  color: #d5ddea; font-size: 13px; line-height: 17px; }
+.badges { display: flex; gap: 3px; }
+.badge { pointer-events: auto; min-width: 23px; height: 23px; padding: 0 5px; border: 1px solid #ffafb1;
+  background: #792c40; color: white; font-size: 13px; font-weight: 700; border-radius: 50%; }
+.badge[aria-pressed="true"] { background: #ffc0c1; color: #30121d; }
+.edge { fill: none; stroke: var(--wire); stroke-linecap: round; stroke-width: 1.4; }
+.role { opacity: .34; }
+.role .edge { stroke-width: 1; }
+.transfer { opacity: .73; }
+.unwritten .edge { stroke-dasharray: 3 4; }
+.faint { opacity: .045; }
+.future { opacity: .72; }
+.past { opacity: .9; }
+.lit, .current { opacity: 1; }
+.lit .edge, .current .edge { stroke-width: 2.6; filter: drop-shadow(0 0 2.5px var(--wire)); }
+.node.dim, .muted-heading { opacity: .16; }
+/* путь сценария вне текущего шага и соседи выбранного отдела — вполсилы */
+/* уровень 2: связан с выбранным — вполсилы, но читается */
+.node.neighbor { opacity: .5; box-shadow: none; }
+.node.neighbor:hover { opacity: .85; }
+/* текущий шаг сценария — поверх яркой цепи */
+.node.on-step { box-shadow: 0 0 0 1px var(--accent), 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent); }
+.route-group { display: flex; flex-direction: column; gap: 3px; padding: 5px; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 10px; }
+.route-group-name { padding: 0 2px 1px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.node.selected, .dept-toggle[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 32%, transparent); }
+.panel { position: absolute; z-index: 4; right: 8px; top: 8px; bottom: 8px; width: min(530px, 43%);
+  padding: 16px 19px 21px; overflow: auto; overscroll-behavior: contain; scrollbar-color: #536884 #131d2c;
+  border: 1px solid #50627a; border-radius: 12px; background: #111c2b; box-shadow: 0 12px 42px #02050ec2; }
+.panel.left { left: 8px; right: auto; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.panel .close { margin-left: auto; min-height: 28px; font-size: 13px; padding: 3px 8px; }
+.panel h2 { margin: 8px 0; font-size: 24px; line-height: 1.17; letter-spacing: -.03em; }
+.panel .context { color: var(--accent); font-size: 14px; font-weight: 600; }
+.resource { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--muted); }
+.panel dl, .transfers { border-top: 1px solid var(--rule); margin-top: 13px; padding-top: 11px; }
+.panel dt, .panel h3 { font-size: 15px; font-weight: 650; }
+.panel dd, .panel li, .transfers p { margin-top: 3px; font-size: 14px; color: #c3d0e0; }
+.panel dt:not(:first-child) { margin-top: 10px; }
+.panel ul { list-style: none; padding: 0; }
+.panel li + li { margin-top: 7px; }
+.panel small { display: block; color: var(--muted); font-size: 13px; }
+.strip { position: relative; border-top: 1px solid var(--rule); padding: 12px 18px; display: flex; justify-content: space-between;
+  align-items: center; gap: 14px; background: #101826; }
+.strip-tools { display: flex; align-items: center; gap: 12px; margin-left: auto; order: 3; }
+.legend-box { position: relative; z-index: 5; }
+.legend-box summary { cursor: pointer; color: #d1dded; padding: 5px; font-size: 14px; white-space: nowrap; }
+.legend-box .legend { position: absolute; right: 0; bottom: calc(100% + 13px); display: grid; width: 335px; gap: 7px;
+  padding: 16px 18px; background: #142132; border: 1px solid #465b74; border-radius: 10px; box-shadow: 0 10px 28px #05090fbf; }
+.legend h3 { font-size: 15px; color: #e4edf8; }
+.legend h3:not(:first-child) { margin-top: 7px; }
+.state-keys { display: grid; gap: 6px; }
+.state-key { display: grid; grid-template-columns: 109px 1fr; align-items: baseline; }
+.legend p { font-size: 12px; }
+.map-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.strip-info { min-width: 0; }
+.status, .outcome { color: #b5cbeb; font-size: 13px; font-weight: 600; }
+.strip-text { font-size: 15px; font-weight: 540; line-height: 1.32; text-wrap: pretty; }
+.status:not(:empty) { margin-bottom: 3px; }
+.outcome:not(:empty) { margin-top: 3px; color: #b8e1cf; }
+.legend { gap: 8px 21px; flex-wrap: wrap; color: #b5c2d4; font-size: 13px; }
+.key { gap: 7px; }
+.sample { width: 28px; position: relative; height: 0; border-top: 2px solid #9bcfff; }
+.sample.written, .sample.agreed { border-top-width: 1px; color: #a4bbd7; border-color: currentColor; }
+.sample.agreed { color: #bac9d9; border-top-style: dashed; }
+.sample:not(.role-sample)::after { content: ""; position: absolute; right: 0; top: -3.5px; border: 3px solid transparent; border-right: 0; border-left: 6px solid currentColor; }
+.step-buttons { flex: none; }
+.analytics { padding: 28px 0 38px; border-top: 1px solid var(--rule); }
+.section-head { margin-bottom: 20px; }
+.section-head h2 { font-size: clamp(26px, 2.4vw, 38px); line-height: 1.13; letter-spacing: -.035em; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+.chart { min-width: 0; border: 1px solid var(--rule); border-radius: 12px; padding: 21px; background: #101a29; }
+.chart h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.02em; }
+.chart p, footer { font-size: 13px; color: var(--muted); margin-top: 5px; }
+.bars { margin-top: 18px; display: grid; gap: 3px; }
+.bar-row { width: 100%; padding: 6px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 42px;
+  gap: 10px; align-items: center; text-align: left; font-size: 14px; border-radius: 4px; }
+button.bar-row > :first-child, .transfers li b { font-size: 16px; }
+button.bar-row:hover { background: #202d42; }
+.bar-row .track { height: 6px; }
+.amount { font-variant-numeric: tabular-nums; text-align: right; }
+footer { margin-top: 18px; }
+footer p + p { margin-top: 4px; }
+.signal path { fill: none; stroke-linecap: round; stroke-dasharray: var(--dash); animation: бег var(--period) linear infinite; }
+.signal .glow { stroke: var(--wire); stroke-width: 5; opacity: .5; }
+.signal .core { stroke: #fff; stroke-width: 2.6; }
+.signal.side { opacity: .46; }
+.signal.idle { opacity: .74; }
+.signal.idle .core { stroke-width: 1.9; }
+@keyframes бег { from { stroke-dashoffset: var(--pitch); } to { stroke-dashoffset: 0; } }
+.node[data-way]::after { content: attr(data-way); position: absolute; right: 12px; top: -10px; padding: 0 8px; border-radius: 9px;
+  font-size: 13px; font-weight: 650; line-height: 19px; color: #08131f; background: #8fe3c8; white-space: nowrap; }
+.helper[data-way]::after { top: auto; bottom: -11px; right: 50%; transform: translateX(50%); }
+.node[data-way="откуда"]::after { background: #ffd27d; }
+.node[data-way="откуда"]:not(.dim) { border-color: #ffd27d; }
+.node[data-way="куда"]:not(.dim), .node[data-way="откуда и куда"]:not(.dim) { border-color: #8fe3c8; }
+.node[data-cost]::before { content: attr(data-cost); position: absolute; right: 12px; bottom: -10px; padding: 0 8px; border-radius: 9px;
+  font-size: 13px; font-weight: 650; line-height: 19px; color: #f4ddb0; background: #3a2d12; border: 1px solid #BA8B36; white-space: nowrap; }
+.cost { flex: 0 1 360px; min-width: 0; display: grid; gap: 4px; }
+.cost[hidden] { display: none; }
+.cost b { font-size: 15px; font-weight: 650; color: #f4ddb0; }
+.cost small { font-size: 13px; color: var(--muted); }
+.cost-bar { display: flex; flex-wrap: wrap; gap: 3px; }
+.cost-bar span { flex: 1 1 auto; padding: 1px 7px; border-radius: 4px; background: #3a2d12; color: #f4ddb0; font-size: 13px; text-align: center; white-space: nowrap; }
+.shot .masthead, .shot .toolbar, .shot .strip, .shot .analytics { display: none; }
+.shot main { max-width: none; padding: 0; margin: 0; }
+.shot .first-screen, .shot .workspace { display: block; height: 100vh; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; }
+.shot .stage { height: 100vh; }
+.shot .staff { justify-content: center; }
+.shot .node strong { font-size: 19px; }
+.shot .foreman strong { font-size: 32px; }
+.shot .note, .shot .caption { font-size: 16px; color: #c8d4e4; }
+.shot .dept-heading { font-size: 17px; }
+.public .staff { justify-content: center; }
+.public:not(.shot) .note, .public:not(.shot) .caption { font-size: 14px; color: #c8d4e4; }
+@media (max-width: 1180px) {
+  .field { column-gap: 42px; padding-inline: 20px; }
+  .staff { padding-inline: 9px; }
+  .strip { gap: 12px; }
+  .legend { gap: 6px 12px; }
+}
+.model { width: fit-content; max-width: 100%; padding: 0 7px; border: 1px solid #47597a; border-radius: 5px; background: #0d1626;
+  color: #cfe0fa; font-size: 13px; line-height: 19px; font-weight: 560; white-space: nowrap; }
+.node.dim .model { color: #94a2b7; border-color: #344154; }
+.actor .model { align-self: center; }
+.model-box { margin-top: 10px; display: grid; gap: 5px; }
+.model-box p { font-size: 14px; color: #c3d0e0; }
+.mark { width: 19px; height: 19px; flex: none; }
+.foreman .mark { width: 34px; height: 34px; }
+.node.dim .mark { opacity: .45; }
+.panel h2 .mark { width: 22px; height: 22px; margin-right: 9px; vertical-align: -2px; }
+.chart h3 .mark { margin-right: 8px; vertical-align: -3px; }
+summary:focus-visible { outline: 2px solid var(--accent); }
+.passport { font-size: 14px; line-height: 1.55; }
+.passport section, .passport-source { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 15px; }
+.passport p, .passport ul, .passport ol, .passport .table-scroll { margin: 6px 0; }
+.passport ul, .passport ol { padding-left: 21px; }
+.passport ul { list-style: disc; }
+.passport li, .passport p { color: #cbd7e7; }
+.passport code, .file-path { font: .92em/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.passport code { background: #202f43; border-radius: 3px; padding: 1px 3px; }
+.file-path { display: block; margin: 6px 0 10px; color: #a9bdd6; }
+.passport .table-scroll { overflow-x: auto; }
+.passport table { border-collapse: collapse; min-width: 100%; width: max-content; font-size: 13px; }
+.passport :is(th,td) { border: 1px solid #34465c; padding: 6px 8px; text-align: left; vertical-align: top; min-width: 62px; max-width: 185px; overflow-wrap: anywhere; }
+.passport th { color: #edf2fb; background: #213147; }
+.panel-head { position: sticky; top: -16px; z-index: 1; background: #111c2b; padding-block: 4px; }
+.panel .state { font-size: 13px; }
+@media (max-width: 900px) {
+  main { padding-inline: 8px; }
+  .first-screen { height: 100svh; min-height: 560px; padding: 10px 0 8px; }
+  .masthead { padding-bottom: 8px; gap: 8px; }
+  .brand-mark { width: 30px; height: 30px; flex: none; }
+  .brand { gap: 9px; }
+  h1 { font-size: 21px; }
+  .subtitle { display: none; }
+  .workspace { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .stage:has(.panel:not([hidden])) .pan::after { content: ""; display: block; height: 48svh; }
+  .toolbar { padding: 7px 8px; gap: 6px; }
+  .route-tabs { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .route-tabs .control { min-height: 34px; padding: 5px 7px; min-width: 0; white-space: normal; line-height: 1.2; }
+  .first-screen { height: auto; min-height: 0; }
+  .workspace { grid-template-rows: auto auto auto; }
+  .toolbar { grid-row: 2; justify-self: stretch; flex-direction: row; margin: 0; border-radius: 0; border-width: 1px 0 0; }
+  .toolbar .strip-tools, .toolbar .zoom { flex-direction: row; margin-left: auto; }
+  .deck { grid-row: 3; }
+  .toolbar .legend-box .legend { right: 5px; bottom: calc(100% + 5px); }
+  .stage { height: 70svh; }
+  .deck { display: flex; flex-direction: column; }
+  .deck .strip { order: -1; border-left: 0; border-bottom: 1px solid var(--rule); padding: 9px 10px; }
+  .deck .strip-info { flex: none; }
+  .deck .route-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 7px 8px; }
+  .route-group, .route-group-items { display: contents; }
+  .route-group-name { grid-column: 1 / -1; padding: 6px 2px 0; }
+  .options:empty, .map-count { display: none; }
+  .control { white-space: nowrap; }
+  .field { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; grid-auto-rows: max-content;
+    gap: 18px clamp(24px,7vw,42px); padding: 16px 14px 25px; }
+  .node strong { font-size: 15px; }
+  .staff { padding: 8px; min-height: 75px; }
+  .staff-meta { flex-wrap: wrap; }
+  .foreman { min-height: 0; max-width: 190px; margin: auto; padding: 9px; display: grid; grid-template-columns: auto auto; gap: 3px 8px; }
+  .foreman .mark { width: 21px; height: 21px; }
+  .dept-heading { align-self: end; }
+  .foreman strong { font-size: 19px; }
+  .foreman .caption, .foreman .model { grid-column: 1/-1; justify-self: center; }
+  .actor { padding-inline: 9px; }
+  .dept-heading { font-size: 14px; }
+  .zoom .control { width: 34px; min-height: 34px; }
+  .panel, .panel.left { position: absolute; top: auto; left: 5px; right: 5px; bottom: 5px; width: auto; max-height: min(48svh, 60%); }
+  .strip { flex-wrap: wrap; gap: 6px 8px; padding: 7px 10px; }
+  .strip-info { flex: 1 1 110px; }
+  .strip-tools { gap: 3px; }
+  .strip-text { font-size: 13px; }
+  .legend-box { position: static; }
+  .legend-box .legend { right: 5px; bottom: calc(100% + 5px); width: min(345px, calc(100% - 10px)); }
+  .cost { flex: 1 0 100%; gap: 3px; }
+  .big .cost { display: none; }
+  .cost-bar span { font-size: 12px; padding-inline: 4px; }
+  .cost b { font-size: 14px; }
+  .cost small { font-size: 12px; }
+  .step-buttons { width: 100%; flex-wrap: nowrap; }
+  .strip:has(.step-buttons:not([hidden])) .strip-info { flex-basis: 100%; }
+  .strip:has(.step-buttons:not([hidden])) .strip-tools { order: 0; }
+  .strip:has(.step-buttons:not([hidden])) .step-buttons { flex: 1 1 100%; }
+  .step-buttons .control { flex: 1 1 0; padding-inline: 6px; min-height: 38px; }
+  .charts { grid-template-columns: 1fr; }
+  .section-head { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- фабрика столбиками */
+.board { background: #0c1421 radial-gradient(circle, #9fb7cf24 .75px, transparent 1px) 0 0 / 16px 16px; }
+.field { display: block; width: 1800px; height: 720px; padding: 0; background: none; }
+.slot, .dept-heading { position: absolute; }
+.node strong { font-size: 17px; letter-spacing: -.025em; white-space: nowrap; } .staff { height: 74px; min-height: 0; padding: 5px 11px; gap: 2px; justify-content: center; }
+.staff .model, .staff-meta .model, .state { font-size: 13.5px; } .staff-meta { flex-wrap: nowrap; }
+.вклад { width: 100%; display: flex; align-items: baseline; gap: 8px; font-size: 13px; letter-spacing: -.01em; line-height: 1.3; font-variant-numeric: tabular-nums; } .дела { margin-left: auto; font-weight: 600; color: #e6ecf5; white-space: nowrap; }
+.чип { font-style: normal; white-space: nowrap; color: #dbe3ef; } .чип::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; background: var(--ч); }
+.чип.личный { --ч: #ff8a3d; } .чип.рабочий { --ч: #3ddc84; } .чип.codex { --ч: #c3cad6; } .чип.пусто { color: #93a0b3; } .чип.пусто::before { display: none; } .legend .чип + .чип { margin-left: 10px; }
+.кнопки { position: absolute; z-index: 3; right: 10px; bottom: -28px; display: flex; gap: 6px; } a.control { display: inline-flex; align-items: center; text-decoration: none; }
+.кнопки .control { min-height: 27px; padding: 2px 13px; border-radius: 14px; font-size: 14px; font-weight: 650; color: #101b31; background: #e9f0fc; border-color: #fff; box-shadow: 0 3px 10px #000a; } .кнопки .control:hover { background: #fff; } .кнопки .перейти { color: #fff; background: #2a63c9; border-color: #86aef5; } .кнопки .перейти:hover { background: #3a75de; }
+.тумблер { position: absolute; z-index: 3; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 5px 9px 5px 13px; border: 1px solid #36445b; border-radius: 18px; background: #141e2e; color: #d3ddef; font-size: 14px; font-weight: 540; } .тумблер:hover { background: #202e43; }
+.тумблер i { position: relative; width: 36px; height: 20px; border-radius: 10px; background: #3a475c; transition: background .15s; } .тумблер i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.тумблер[aria-checked="true"] i { background: #2fb36b; } .тумблер[aria-checked="true"] i::after { transform: translateX(16px); }
+.dept-toggle { padding: 2px 2px 5px; font-size: 17px; } .team-size { font-size: 14px; }
+.foreman, .helper { width: 100%; height: 100%; min-height: 0; max-width: none; margin: 0; display: grid; grid-template-columns: 22px 1fr auto; align-content: center; align-items: center; justify-items: start; gap: 4px 8px; padding: 7px 12px; text-align: left; background: #131d2d; }
+.foreman strong, .helper strong { font-size: 17px; letter-spacing: -.015em; white-space: nowrap; } .foreman .mark, .helper .mark { width: 20px; height: 20px; } [data-person="клод"] .mark, [data-person="claude_home"] .mark { width: 30px; height: 30px; } .foreman[data-person="клод"], .helper[data-person="claude_home"] { grid-template-columns: 30px 1fr auto; } .node[data-person="клод"] .mark { border-radius: 50%; box-shadow: 0 0 0 1.5px #3ddc8499; }
+.foreman .caption { display: none; }
+.foreman .model, .helper .model { grid-column: 1 / -1; justify-self: start; border: 0; padding: 0; background: none; font-size: 13px; color: #c4cedc; line-height: 1.2; }
+[data-person="клод"] { --accent: #3ddc84; border-color: #2b8f59; background: linear-gradient(#17322a, #121d2a 75%); } [data-person="claude_home"] { --accent: #ff8a3d; border-color: #a35c2d; background: linear-gradient(#35251f, #141c2a 75%); }
+[data-person^="codex"] { --accent: #c3cad6; border-color: #5d6a80; } [data-person="gemini"] { --accent: #8fb0ff; border-color: #5a73ad; }
+.лимиты { grid-column: 1 / -1; width: 100%; display: grid; gap: 2px; } .лимит { display: grid; grid-template-columns: 52px 1fr 36px; align-items: center; gap: 7px; font-size: 12.5px; line-height: 1.25; color: #aeb9c9; }
+.лимит b { font-weight: 600; color: #e6ecf5; text-align: right; font-variant-numeric: tabular-nums; } .лимит .track { width: 100%; height: 5px; } .лимит.много .fill { background: #ff8585; } .лимит.много b { color: #ff9b9d; } .нет-лимита { font-size: 12.5px; color: #93a0b3; }
+.owner, .manager { width: 100%; height: 100%; min-height: 0; padding: 5px 10px; }
+.ток { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.edge { stroke-width: 2.5; stroke-linecap: butt; } .оплётка { fill: none; stroke: #080e18; stroke-width: 5.2; } .блик { fill: none; stroke: #fff; stroke-width: .7; opacity: .3; }
+.transfer { opacity: 1; } .transfer .edge { stroke: color-mix(in srgb, var(--wire) 84%, #0c1421); }
+.transfer.unwritten .edge { stroke: #8593a8; stroke-width: 1.2; stroke-dasharray: 4 6; } .transfer.unwritten .оплётка { stroke: none; } .transfer.unwritten { opacity: .42; }
+.role { opacity: .7; } .role .edge { stroke: color-mix(in srgb, var(--wire) 80%, #0c1421); } [style*="--толщина"] .edge { stroke-width: var(--толщина); } [style*="--толщина"] .оплётка { stroke-width: calc(var(--толщина) + 2.6); }
+.lit .edge, .current .edge { filter: none; stroke-width: 3.4; stroke: var(--wire); } .lit[style*="--толщина"] .edge { stroke-width: calc(var(--толщина) + .8); }
+.transfer.unwritten:is(.lit, .current) .edge { stroke: #ffcf3f; stroke-width: 3; stroke-dasharray: 8 8; } .transfer.unwritten:is(.lit, .current) .оплётка { stroke: #000; stroke-width: 4.4; }
+.sample.agreed { border-top: 2px dashed #8593a8; } .sample.written { border-top-width: 3px; color: #f4ca79; }
+.node.dim { opacity: .8; filter: saturate(.3); color: #a9b5c8; } .muted-heading { opacity: .6; } .node.neighbor { opacity: 1; } .faint { opacity: .2 !important; } .transfer.unwritten.faint { opacity: .13 !important; } .lit, .current, .past { opacity: 1 !important; } .future { opacity: .72 !important; }
+@media (min-width: 901px) {
+  /* высоту низа задают сценарии: описание не растягивает панель, карта при щелчке не прыгает */
+  .deck .strip { height: 0; min-height: 100%; overflow: auto; scrollbar-width: thin; scrollbar-color: #36445b transparent; gap: 6px; } .deck .strip-text { font-size: 13.5px; } .deck .hop .control { min-height: 26px; padding: 2px 10px; font-size: 13px; }
+  .first-screen { padding: 12px 0; } .masthead { padding-bottom: 10px; }
+  /* значки — строкой в пустом месте под цехом «Порядок и показ» */
+  .toolbar, .toolbar .strip-tools, .toolbar .zoom { flex-direction: row; } .toolbar { margin: 0 14px 10px 0; } .toolbar .legend-box .legend { right: 0; bottom: calc(100% + 12px); }
+  .workspace:has(.panel:not([hidden])) .toolbar { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="first-screen" id="карта" aria-labelledby="заголовок">
+    <header class="masthead">
+      <div class="brand"><img class="brand-mark" src="../../общее/маяк.svg" alt="GoodOk" style="object-fit:contain">
+        <div><h1 id="заголовок">Фабрика ИИ</h1><p class="subtitle">Магазин «Жайлау Home» на Kaspi · демо-цифры</p></div>
+      </div>
+      <a class="jump" href="#токены">Лимиты и проценты <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></a>
+    </header>
+    <div class="workspace">
+      <div class="stage">
+        <div class="pan"><div class="board"><div class="field" role="group" aria-label="Карта цеха">
+          <svg class="wires" aria-hidden="true">
+            <defs>
+              <linearGradient id="джимини" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3186ff"/><stop offset=".5" stop-color="#8b7cf6"/><stop offset="1" stop-color="#e2758f"/></linearGradient>
+              <marker id="стрелка" viewBox="0 0 8 8" markerWidth="11" markerHeight="11" refX="7.4" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 .4 8 4 0 7.6 1.6 4Z" fill="context-stroke"/></marker>
+              <marker id="стрелка-ремонт" viewBox="0 0 8 8" markerWidth="11" markerHeight="11" refX="7.4" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 .4 8 4 0 7.6 1.6 4Z" fill="#ffcf3f"/></marker>
+            </defs>
+            <g id="роли"></g><g id="передачи"></g><g id="точки"></g>
+          </svg><canvas class="ток" aria-hidden="true"></canvas>
+        </div></div><button class="тумблер" type="button" role="switch" aria-checked="true"><span>Ток по проводам</span><i></i></button></div>
+        <aside class="panel" aria-labelledby="имя-в-панели" hidden></aside>
+      </div>
+      <div class="toolbar"><div class="map-actions"></div><div class="options"></div><span class="map-count"></span>
+        <div class="strip-tools">
+          <details class="legend-box">
+            <summary title="Легенда" aria-label="Легенда">?</summary>
+            <div class="legend" aria-label="Условные обозначения">
+              <h3>Готовность агентов</h3>
+              <div class="state-keys"></div>
+              <h3>Связи</h3>
+              <span class="key"><i class="sample role-sample"></i>Клод исполняет роль</span>
+              <span class="key"><i class="sample written"></i>Огоньки бегут — связь работает. Чаще огоньки — живее связь</span><span class="key"><i class="чип личный">Клод-1</i><i class="чип рабочий">Клод-2</i><i class="чип codex">Codex</i></span><p>Проценты показывают долю работы ИИ, которая приходится на агента. Чем она больше, тем толще провод от Клода. Дело — одна просьба Владельца или один запуск. Лимиты на карте — демо-цифры.</p>
+              <span class="key"><i class="sample agreed"></i>Бледный пунктир: ремонт или не проверено, тока нет. У выбранного агента он жёлто-чёрный</span>
+              <p>Цвет передачи соответствует цеху отправителя.</p>
+            </div>
+          </details>
+          <div class="zoom" role="group" aria-label="Масштаб карты"></div>
+        </div>
+      </div>
+      <div class="deck">
+        <nav class="route-tabs" aria-label="Сценарии"></nav>
+        <div class="strip">
+          <div class="strip-head"><p class="status"></p><span class="counter"></span></div>
+          <div class="progress" hidden></div>
+          <div class="hop" hidden></div>
+          <div class="strip-info" aria-live="polite" aria-atomic="true"><p class="strip-text"></p><p class="outcome"></p></div>
+          <div class="strip-foot"><div class="cost" hidden></div><div class="step-buttons" hidden></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="токены" class="analytics" aria-labelledby="токены-заголовок">
+    <div class="section-head"><h2 id="токены-заголовок">Куда уходят токены</h2><a class="jump" href="#карта">К карте</a></div>
+    <div class="charts"></div><footer></footer>
+  </section>
+</main>
+<script type="application/json" id="данные">{"отделы": [{"id": "закупка", "имя": "Цех: что везти", "цех": "Цех: что везти", "цвет": "#2ec4b6"}, {"id": "карточка", "имя": "Цех: карточка товара", "цех": "Цех: карточка товара", "цвет": "#a17bff"}, {"id": "продажи", "имя": "Цех: продажи", "цех": "Цех: продажи", "цвет": "#4ea8ff"}, {"id": "контора", "имя": "Цех: порядок и показ", "цех": "Цех: порядок и показ", "цвет": "#ff6fa8"}], "сотрудники": [{"id": "ниши", "отдел": "закупка", "имя": "Аналитик ниш", "делает": "Проверяет, стоит ли везти товар: спрос, цены, конкуренты.", "получает": "Название товара или ниши.", "отдаёт": "Вывод с расчётом: везти или нет.", "готовность": "работает", "работа": {"личный": 18, "рабочий": 17, "дела": {"заход": 24}, "дней": 7}}, {"id": "закупка", "отдел": "закупка", "имя": "Снабженец", "делает": "Ищет поставщиков и сравнивает предложения.", "получает": "Описание нужного товара.", "отдаёт": "Короткий список поставщиков с ценами.", "готовность": "работает", "работа": {"личный": 12, "рабочий": 8, "дела": {"заход": 18}, "дней": 7}}, {"id": "баер", "отдел": "закупка", "имя": "Баер", "делает": "Готовит письма поставщикам и сводит ответы.", "получает": "Список поставщиков.", "отдаёт": "Условия партии: цена, срок, упаковка.", "готовность": "работает", "работа": {"дела": {"заход": 12}, "дней": 7}}, {"id": "паспорт", "отдел": "карточка", "имя": "Паспортист", "делает": "Собирает характеристики товара и находит противоречия.", "получает": "Документы поставщика.", "отдаёт": "Проверенные характеристики.", "готовность": "работает", "работа": {"личный": 5, "codex": 17, "дела": {"заход": 9}, "дней": 7}}, {"id": "автор", "отдел": "карточка", "имя": "Автор карточки", "делает": "Готовит поля и описание карточки.", "получает": "Проверенные характеристики.", "отдаёт": "Заполненную таблицу полей.", "готовность": "работает", "работа": {"дела": {"заход": 15}, "дней": 7}}, {"id": "инфографика", "отдел": "карточка", "имя": "Дизайнер карточки", "делает": "Придумывает слайды и проверяет каждую картинку.", "получает": "Фото и характеристики товара.", "отдаёт": "Готовые слайды карточки.", "готовность": "работает", "работа": {"личный": 16, "рабочий": 20, "codex": 52, "дела": {"заход": 30}, "дней": 7}}, {"id": "инструкция", "отдел": "карточка", "имя": "Составитель инструкций", "делает": "Собирает инструкцию на русском и казахском.", "получает": "Характеристики товара.", "отдаёт": "Буклет для печати.", "готовность": "работает", "работа": {"личный": 4, "рабочий": 4, "дела": {"заход": 6}, "дней": 7}}, {"id": "отчётчик", "отдел": "продажи", "имя": "Отчётчик", "делает": "Каждый день собирает цифры продаж и рекламы.", "получает": "Заказы, рекламу и остатки.", "отдаёт": "Сводку дня.", "готовность": "работает", "работа": {"codex": 18, "дела": {"заход": 21}, "дней": 7}}, {"id": "отчёт", "отдел": "продажи", "имя": "Бухгалтер", "делает": "Считает прибыль и разбирает расхождения.", "получает": "Цифры дня.", "отдаёт": "Сверенную прибыль.", "готовность": "работает", "работа": {"личный": 10, "рабочий": 16, "дела": {"заход": 20}, "дней": 7}}, {"id": "ctr", "отдел": "продажи", "имя": "Тестировщик CTR", "делает": "Сравнивает обложки «до» и «после».", "получает": "Показы и клики.", "отдаёт": "Вывод: менять обложку или оставить.", "готовность": "работает", "работа": {"личный": 9, "рабочий": 6, "дела": {"заход": 14}, "дней": 7}}, {"id": "сторож", "отдел": "продажи", "имя": "Сторож магазина", "делает": "Следит за остатками и убыточными товарами.", "получает": "Остатки и прибыль по товарам.", "отдаёт": "Предупреждение заранее.", "готовность": "работает", "работа": {"дела": {"заход": 28}, "дней": 7}}, {"id": "планёрка", "отдел": "продажи", "имя": "Аналитик планёрки", "делает": "Собирает неделю на один лист.", "получает": "Продажи, остатки, итоги тестов.", "отдаёт": "Лист к планёрке.", "готовность": "работает", "работа": {"дела": {"заход": 8}, "дней": 7}}, {"id": "возвраты", "отдел": "продажи", "имя": "Учётчик возвратов", "делает": "Считает возвраты и отмены.", "получает": "Заказы за день.", "отдаёт": "Сводку возвратов.", "готовность": "работает", "работа": {"дела": {"заход": 16}, "дней": 7}}, {"id": "контролёр", "отдел": "контора", "имя": "Контролёр", "делает": "Проверяет готовую работу до показа людям.", "получает": "Работу и источники.", "отдаёт": "Пропускаю или на доработку.", "готовность": "работает", "работа": {"личный": 10, "рабочий": 9, "дела": {"заход": 25}, "дней": 7}}, {"id": "Д151", "отдел": "контора", "имя": "Диспетчер задач", "делает": "Раскладывает задачи и результаты по доске.", "получает": "Готовую работу агентов.", "отдаёт": "Порядок на доске задач.", "готовность": "работает", "работа": {"личный": 8, "рабочий": 15, "дела": {"заход": 36}, "дней": 7}}, {"id": "файлы", "отдел": "контора", "имя": "Кладовщик", "делает": "Хранит и находит файлы товара.", "получает": "Запрос или новый файл.", "отдаёт": "Нужный файл.", "готовность": "работает", "работа": {"личный": 3, "рабочий": 3, "дела": {"заход": 22}, "дней": 7}}, {"id": "презентация", "отдел": "контора", "имя": "Докладчик", "делает": "Собирает презентации к встречам.", "получает": "Цифры и выводы.", "отдаёт": "Слайды и PDF.", "готовность": "работает", "работа": {"личный": 5, "рабочий": 2, "дела": {"заход": 5}, "дней": 7}}, {"id": "журнал", "отдел": "контора", "имя": "Журнал", "делает": "Записывает, кто что сделал за неделю.", "получает": "Записи о работе.", "отдаёт": "Сводку недели.", "готовность": "работает", "работа": {"дела": {"заход": 7}, "дней": 7}}, {"id": "лого", "отдел": "карточка", "имя": "Дизайнер лого", "делает": "Готовит эскизы логотипа и упаковки.", "получает": "Пожелания владельца.", "отдаёт": "Эскизы на выбор.", "готовность": "работает", "работа": {"codex": 13, "дела": {"заход": 4}, "дней": 7}}], "помощники": [{"id": "claude_home", "имя": "Клод-1", "делает": "Помогает Владельцу в текущих задачах."}, {"id": "codex", "имя": "Codex-1", "делает": "Рисует слайды и пишет программы."}, {"id": "gemini", "имя": "Gemini", "делает": "Смотрит видео, правит фото."}, {"id": "codex_work", "имя": "Codex-2", "делает": "Рисует слайды по заданию Дизайнера."}], "руководство": {"id": "руководство", "имя": "Руководство", "делает": "Согласует товары, обложки и закупку."}, "клод": {"имя": "Клод-2", "делает": "Раздаёт задания агентам, собирает и проверяет результаты."}, "связи": [{"от": "ниши", "к": "закупка", "записана": true, "активность": "средне", "статус": "работает", "что": "ТЗ на поиск поставщиков"}, {"от": "закупка", "к": "ниши", "записана": true, "активность": "средне", "статус": "работает", "что": "поставщики и цены для расчёта"}, {"от": "ниши", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "таблица ниши и вывод для доски задач"}, {"от": "ниши", "к": "паспорт", "записана": true, "активность": "редко", "статус": "работает", "что": "одобренный товар"}, {"от": "закупка", "к": "паспорт", "записана": false, "статус": "работает", "что": "документы поставщика"}, {"от": "паспорт", "к": "инфографика", "записана": true, "активность": "средне", "статус": "работает", "что": "проверенные характеристики"}, {"от": "паспорт", "к": "инструкция", "записана": true, "активность": "редко", "статус": "работает", "что": "проверенные характеристики"}, {"от": "инфографика", "к": "codex", "записана": true, "активность": "средне", "статус": "работает", "что": "задание нарисовать слайды"}, {"от": "codex", "к": "инфографика", "записана": true, "активность": "средне", "статус": "работает", "что": "готовые картинки на проверку"}, {"от": "ctr", "к": "инфографика", "записана": true, "активность": "средне", "статус": "работает", "что": "заказ на новую обложку"}, {"от": "инфографика", "к": "ctr", "записана": true, "активность": "средне", "статус": "работает", "что": "новая обложка для замера"}, {"от": "ctr", "к": "gemini", "записана": true, "активность": "редко", "статус": "работает", "что": "второе мнение об обложке"}, {"от": "инфографика", "к": "файлы", "записана": true, "активность": "редко", "статус": "работает", "что": "готовые слайды в папку товара"}, {"от": "инструкция", "к": "файлы", "записана": true, "статус": "работает", "что": "готовый буклет в папку товара"}, {"от": "отчёт", "к": "В91", "записана": true, "активность": "средне", "статус": "работает", "что": "отчёт за день"}, {"от": "Д151", "к": "руководство", "записана": true, "активность": "средне", "статус": "работает", "что": "карточки на согласование"}, {"от": "руководство", "к": "В91", "записана": false, "активность": "средне", "статус": "работает", "что": "решение: да или нет"}, {"от": "В91", "к": "клод", "записана": false, "активность": "часто", "статус": "работает", "что": "задача"}, {"от": "клод", "к": "контролёр", "записана": true, "активность": "средне", "статус": "работает", "что": "готовая работа на проверку"}, {"от": "контролёр", "к": "клод", "записана": true, "активность": "средне", "статус": "работает", "что": "вердикт с доказательствами"}, {"от": "отчётчик", "к": "руководство", "записана": true, "активность": "часто", "статус": "работает", "что": "цифры дня"}, {"от": "отчётчик", "к": "В91", "записана": true, "активность": "редко", "статус": "работает", "что": "тревога при сбое"}, {"от": "отчётчик", "к": "отчёт", "записана": true, "статус": "работает", "что": "несошедшийся день"}, {"от": "отчётчик", "к": "планёрка", "записана": true, "статус": "работает", "что": "данные по дням"}, {"от": "отчётчик", "к": "возвраты", "записана": true, "статус": "работает", "что": "заказы, возвраты и отмены"}, {"от": "сторож", "к": "В91", "записана": true, "статус": "работает", "что": "что заканчивается и что продаётся в минус"}, {"от": "сторож", "к": "закупка", "записана": true, "активность": "редко", "статус": "работает", "что": "что пора заказать"}, {"от": "сторож", "к": "планёрка", "записана": true, "статус": "работает", "что": "остатки и убыточные товары"}, {"от": "возвраты", "к": "планёрка", "записана": true, "статус": "работает", "что": "сводка возвратов"}, {"от": "планёрка", "к": "руководство", "записана": true, "статус": "работает", "что": "лист к планёрке"}, {"от": "паспорт", "к": "автор", "записана": true, "активность": "редко", "статус": "работает", "что": "сверенные значения для полей Kaspi"}, {"от": "автор", "к": "В91", "записана": false, "активность": "редко", "статус": "работает", "что": "данные для карточки"}, {"от": "ctr", "к": "В91", "записана": true, "активность": "средне", "статус": "работает", "что": "таблица «до / после» и вывод"}, {"от": "презентация", "к": "В91", "записана": true, "активность": "редко", "статус": "работает", "что": "текст слайдов, потом готовый показ"}, {"от": "В91", "к": "возвраты", "записана": true, "статус": "работает", "что": "причина возврата"}, {"от": "файлы", "к": "В91", "записана": true, "активность": "средне", "статус": "работает", "что": "найденный файл или его новое место"}, {"от": "закупка", "к": "В91", "записана": false, "активность": "редко", "статус": "работает", "что": "поставщики и цены для заказа"}, {"от": "инструкция", "к": "codex", "записана": false, "активность": "редко", "статус": "работает", "что": "русский текст на перевод KZ"}, {"от": "codex", "к": "инструкция", "записана": false, "активность": "редко", "статус": "работает", "что": "казахский перевод"}, {"от": "инструкция", "к": "gemini", "записана": false, "активность": "редко", "статус": "работает", "что": "казахский текст на вычитку"}, {"от": "gemini", "к": "инструкция", "записана": false, "активность": "редко", "статус": "работает", "что": "вычитка казахского"}, {"от": "отчётчик", "к": "контролёр", "записана": true, "активность": "часто", "статус": "работает", "что": "картинка дня на проверку"}, {"от": "отчётчик", "к": "Д151", "записана": true, "активность": "часто", "статус": "работает", "что": "сводка дня"}, {"от": "Д151", "к": "ниши", "записана": true, "активность": "редко", "статус": "работает", "что": "задача на анализ ниши"}, {"от": "ниши", "к": "gemini", "записана": true, "активность": "редко", "статус": "работает", "что": "видео и фото конкурентов на разбор"}, {"от": "gemini", "к": "ниши", "записана": true, "активность": "редко", "статус": "работает", "что": "что видно в видео и фото конкурентов"}, {"от": "закупка", "к": "баер", "записана": true, "активность": "редко", "статус": "работает", "что": "список ссылок на нужные товары и поставщиков"}, {"от": "баер", "к": "ниши", "записана": true, "активность": "редко", "статус": "работает", "что": "условия партии"}, {"от": "баер", "к": "В91", "записана": false, "статус": "работает", "что": "условия партии для заказа"}, {"от": "паспорт", "к": "codex", "записана": false, "активность": "редко", "статус": "работает", "что": "задание на программу сбора данных"}, {"от": "codex", "к": "паспорт", "записана": false, "активность": "редко", "статус": "работает", "что": "программа сбора данных о товаре"}, {"от": "инструкция", "к": "баер", "записана": true, "активность": "редко", "статус": "работает", "что": "вопросы заводу"}, {"от": "баер", "к": "инструкция", "записана": true, "статус": "работает", "что": "ответы завода"}, {"от": "автор", "к": "инфографика", "записана": true, "активность": "редко", "статус": "работает", "что": "поля и название карточки для слайдов"}, {"от": "инфографика", "к": "автор", "записана": true, "активность": "редко", "статус": "работает", "что": "готовые слайды для карточки"}, {"от": "автор", "к": "файлы", "записана": true, "активность": "редко", "статус": "работает", "что": "что собрать: фото, слайды, документы товара"}, {"от": "файлы", "к": "автор", "записана": true, "активность": "редко", "статус": "работает", "что": "файлы товара"}, {"от": "Д151", "к": "ctr", "записана": true, "активность": "редко", "статус": "работает", "что": "задача на тест"}, {"от": "ctr", "к": "планёрка", "записана": true, "статус": "работает", "что": "итоги тестов CTR и цены к планёрке"}, {"от": "планёрка", "к": "ctr", "записана": true, "статус": "работает", "что": "что на планёрке решили проверить тестом"}, {"от": "планёрка", "к": "Д151", "записана": true, "статус": "работает", "что": "решения и новые задачи"}, {"от": "Д151", "к": "планёрка", "записана": false, "статус": "работает", "что": "что ждёт решения"}, {"от": "закупка", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "список поставщиков и ссылок"}, {"от": "баер", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "условия партии и ответы поставщика"}, {"от": "паспорт", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "паспорт товара и вопросы заводу"}, {"от": "автор", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "поля карточки"}, {"от": "инфографика", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "слайды на согласование"}, {"от": "инструкция", "к": "Д151", "записана": true, "статус": "работает", "что": "готовый буклет"}, {"от": "отчёт", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "отчёт за день или период"}, {"от": "ctr", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "итог теста"}, {"от": "журнал", "к": "Д151", "записана": true, "активность": "редко", "статус": "работает", "что": "сводка недели"}, {"от": "лого", "к": "codex", "записана": false, "активность": "редко", "статус": "работает", "что": "ТЗ на эскизы знака или коробки"}, {"от": "codex", "к": "лого", "записана": false, "активность": "редко", "статус": "работает", "что": "эскизы знака"}, {"от": "лого", "к": "В91", "записана": false, "активность": "редко", "статус": "работает", "что": "эскизы на выбор"}, {"от": "руководство", "к": "клод", "записана": true, "активность": "редко", "статус": "работает", "что": "вопросы и задачи"}, {"от": "Д151", "к": "файлы", "записана": true, "активность": "редко", "статус": "работает", "что": "запрос файла"}, {"от": "ниши", "к": "презентация", "записана": true, "активность": "редко", "статус": "работает", "что": "таблица ниши и вывод, когда нужна презентация"}, {"от": "codex", "к": "отчётчик", "записана": false, "активность": "редко", "статус": "работает", "что": "программа сбора цифр"}, {"от": "В91", "к": "claude_home", "активность": "средне", "статус": "работает", "что": "задачи главному чату"}, {"от": "клод", "к": "журнал", "активность": "редко", "статус": "работает", "что": "журнал работы"}, {"от": "claude_home", "к": "журнал", "активность": "редко", "статус": "работает", "что": "журнал работы"}, {"от": "codex_work", "к": "журнал", "статус": "работает", "что": "журнал работы"}, {"от": "codex", "к": "журнал", "активность": "редко", "статус": "работает", "что": "журнал работы"}, {"от": "gemini", "к": "журнал", "статус": "работает", "что": "журнал работы"}, {"от": "инфографика", "к": "codex_work", "активность": "редко", "статус": "работает", "что": "задание нарисовать слайды"}, {"от": "codex_work", "к": "инфографика", "активность": "редко", "статус": "работает", "что": "готовые картинки на проверку"}, {"от": "claude_home", "к": "контролёр", "записана": true, "активность": "средне", "статус": "работает", "что": "готовая работа на проверку"}, {"от": "контролёр", "к": "claude_home", "записана": true, "активность": "средне", "статус": "работает", "что": "вердикт с доказательствами"}], "расход": {}, "маршруты": [{"id": "карточка", "имя": "Новая карточка Kaspi", "отдел": "карточка", "итог": "Карточка готова, товар под наблюдением", "шаги": [{"от": "В91", "к": "claude_home", "текст": "Владелец пишет: товар приехал, заводим карточку."}, {"от": "claude_home", "к": "паспорт", "текст": "Паспортист проверяет характеристики."}, {"от": "паспорт", "к": "автор", "текст": "Проверенные значения идут Автору карточки."}, {"от": "паспорт", "к": "инфографика", "текст": "Те же цифры получает Дизайнер."}, {"от": "инфографика", "к": "codex", "текст": "Дизайнер пишет задание, Codex рисует слайды."}, {"от": "codex", "к": "инфографика", "текст": "Дизайнер проверяет каждую картинку."}, {"от": "автор", "к": "В91", "текст": "Автор отдаёт заполненные поля."}, {"от": "claude_home", "к": "контролёр", "текст": "Перед показом работу проверяет Контролёр."}, {"от": "контролёр", "к": "claude_home", "текст": "Ошибок нет — можно показывать."}, {"от": "В91", "к": "claude_home", "текст": "Владелец публикует карточку сам."}, {"от": "claude_home", "к": "сторож", "текст": "Сторож берёт новый товар под наблюдение."}, {"от": "сторож", "к": "В91", "текст": "Он предупредит, если товар заканчивается."}]}, {"id": "отчёт", "имя": "Отчёт за день", "отдел": "продажи", "итог": "Утром цифры за вчера уже готовы", "шаги": [{"от": "клод", "к": "отчётчик", "текст": "Отчётчик запускается сам, по расписанию."}, {"от": "отчётчик", "к": "возвраты", "текст": "Учётчик отделяет возвраты и отмены."}, {"от": "отчётчик", "к": "отчёт", "текст": "Бухгалтер считает прибыль."}, {"от": "отчётчик", "к": "контролёр", "текст": "Контролёр сверяет цифры с источником."}, {"от": "отчётчик", "к": "Д151", "текст": "Диспетчер кладёт сводку на доску задач."}, {"от": "Д151", "к": "руководство", "текст": "Утром отчёт уже у руководства."}, {"от": "отчётчик", "к": "В91", "текст": "Если что-то не сошлось, Владелец узнаёт сразу."}]}], "проблемы": [], "сценарии": [], "лимиты": {"claude_work": {"5 часов": 40, "неделя": 55}, "claude": {"5 часов": 25, "неделя": 30}, "codex": {"5 часов": 20, "неделя": 35}, "codex_work": {"5 часов": 15, "неделя": 20}, "gemini": null}}</script>
+<script>
+'use strict';
+(() => {
+  const data = JSON.parse(document.getElementById('данные').textContent);
+  const expenses = data.расход;
+  const links = data.связи;
+  function el(tag, cls, value) {
+    const item = document.createElement(tag);
+    if (cls) item.className = cls;
+    if (value != null) item.textContent = value;
+    return item;
+  }
+  const svgNS = document.querySelector('svg.wires').namespaceURI;
+  function svg(tag, attrs) {
+    const item = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
+    return item;
+  }
+  const percent = value => Number(value).toLocaleString('ru-RU') + '%';
+  const claudeShare = value => value === 0 ? 'до 1%' : percent(value);
+  function track(value) {
+    const base = el('span', 'track');
+    base.setAttribute('aria-hidden', 'true');
+    base.style.setProperty('--share', percent(Math.max(0, Math.min(100, value))).replace(',', '.'));
+    base.append(el('span', 'fill'));
+    return base;
+  }
+
+  const field = document.querySelector('.field');
+  const panel = document.querySelector('.panel');
+  const routeTabs = document.querySelector('.route-tabs');
+  const options = document.querySelector('.options');
+  const moving = document.getElementById('точки');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const departments = new Map(), people = new Map(), cards = new Map();
+  const roleEdges = [], transferEdges = [], routeButtons = new Map();
+  const palette = [
+    ['#73decb', '#112827', '#437a71'], ['#b6a2ff', '#211e33', '#70619d'],
+    ['#f4ca79', '#28251f', '#907748'], ['#82c8ff', '#152636', '#4b7597']
+  ];
+  let view = {kind: 'all'}, autoplay = 0;
+  const icons = {
+    map: 'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h6v6h-6z',
+    flow: 'M3 6h5c5 0 3 12 8 12h5m-3-3 3 3-3 3M3 18h3m10-12h5m-3-3 3 3-3 3',
+    person: 'M15.8 7a3.8 3.8 0 1 1-7.6 0 3.8 3.8 0 0 1 7.6 0ZM4.5 21v-2.1a7.5 7.5 0 0 1 15 0V21',
+    team: 'M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM2 20v-2a7 7 0 0 1 14 0v2M16 5a3.3 3.3 0 0 1 0 6.4m1.5 2.8A5.2 5.2 0 0 1 22 19v1',
+    core: 'M9 10 5 6m10 4 4-4m-4 8 4 4m-10-4-4 4M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM6 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm16 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM6 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm16 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+    back: 'm14 5-7 7 7 7', next: 'm10 5 7 7-7 7', play: 'm7 4 12 8-12 8z', stop: 'M6 6h12v12H6z',
+    plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5', shrink: 'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5'
+  };
+  function icon(name) {
+    const item = svg('svg', {class: 'icon', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+      'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': true});
+    item.append(svg('path', {d: icons[name]}));
+    return item;
+  }
+  // Фирменные значки: Claude и GPT взяты из официальных расширений VS Code, Gemini нарисован.
+  const marks = {"клод": ["0 0 24 24", "M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z", "#D97757"], "codex": ["0 0 24 24", "M13.798 23.976a5.7 5.7 0 0 1-2.26-.456 6.1 6.1 0 0 1-1.903-1.27 5.7 5.7 0 0 1-1.88.311 5.75 5.75 0 0 1-2.95-.79 6.2 6.2 0 0 1-2.188-2.159q-.81-1.366-.809-3.045 0-.695.19-1.51a6.4 6.4 0 0 1-1.475-2.038A5.95 5.95 0 0 1 0 10.573Q0 9.278.547 8.08q.547-1.2 1.523-2.062a5.5 5.5 0 0 1 2.307-1.223A5.7 5.7 0 0 1 5.472 2.35 6.1 6.1 0 0 1 7.565.623 5.8 5.8 0 0 1 10.206 0q1.19 0 2.26.456a6.1 6.1 0 0 1 1.903 1.27 5.7 5.7 0 0 1 1.88-.311q1.594 0 2.95.79a6 6 0 0 1 2.165 2.159q.832 1.366.832 3.045 0 .695-.19 1.51a6.3 6.3 0 0 1 1.475 2.062q.523 1.15.523 2.422a5.9 5.9 0 0 1-.547 2.493q-.547 1.2-1.546 2.086a5.4 5.4 0 0 1-2.284 1.199 5.56 5.56 0 0 1-1.118 2.445 5.9 5.9 0 0 1-2.07 1.727 5.8 5.8 0 0 1-2.64.623m-5.876-2.997q1.19 0 2.07-.504l4.472-2.589a.53.53 0 0 0 .238-.455v-2.062L8.945 18.7a.96.96 0 0 1-1.047 0l-4.496-2.613a.7.7 0 0 1-.024.168v.287q0 1.224.571 2.254a4.24 4.24 0 0 0 1.642 1.583q1.047.6 2.331.599m.238-3.908a.6.6 0 0 0 .262.072q.118 0 .238-.072l1.784-1.031-5.734-3.357q-.522-.312-.523-.935V6.545a4.3 4.3 0 0 0-1.903 1.63 4.25 4.25 0 0 0-.714 2.398q0 1.176.595 2.254.594 1.08 1.546 1.63zm5.638 5.323q1.26 0 2.284-.576a4.3 4.3 0 0 0 1.618-1.582q.595-1.008.595-2.254v-5.179a.47.47 0 0 0-.238-.431l-1.808-1.055v6.689q0 .624-.524.935l-4.496 2.613a4.3 4.3 0 0 0 2.57.84m.904-8.776v-3.26l-2.688-1.535-2.712 1.535v3.26l2.712 1.535zM7.756 5.97q0-.623.523-.935l4.496-2.613a4.3 4.3 0 0 0-2.569-.84q-1.26 0-2.284.576A4.3 4.3 0 0 0 6.304 3.74q-.57 1.008-.57 2.254v5.155q0 .287.237.455l1.785 1.055zM19.84 17.43a4.16 4.16 0 0 0 1.88-1.63 4.33 4.33 0 0 0 .713-2.397q0-1.176-.595-2.254-.594-1.08-1.546-1.63l-4.449-2.59q-.143-.096-.261-.072a.46.46 0 0 0-.238.072L13.56 7.936l5.758 3.38a.9.9 0 0 1 .38.384q.143.216.143.528zM15.059 5.25q.524-.335 1.047 0l4.52 2.662V7.48q0-1.15-.57-2.181A4.14 4.14 0 0 0 18.46 3.62q-1.023-.623-2.379-.623-1.19 0-2.07.503L9.54 6.09a.53.53 0 0 0-.238.455v2.062z", "#ffffff"], "gemini": ["0 0 24 24", "M12 .6c.9 5.9 5.5 10.5 11.4 11.4-5.9.9-10.5 5.5-11.4 11.4C11.1 17.500 6.500 12.900 .6 12 6.500 11.100 11.100 6.500 12 .6Z", "url(#джимини)"]};
+  marks.claude_home = marks['клод']; marks.codex_work = marks.codex; const ownMarks = {};
+  function mark(id) {
+    if (ownMarks[id]) { const i = document.createElement('img'); i.src = ownMarks[id]; i.alt = ''; i.className = 'mark'; return i; }
+    const [viewBox, d, fill] = marks[id];
+    const item = svg('svg', {class: 'mark', viewBox, 'aria-hidden': true});
+    item.append(svg('path', {d, fill}));
+    return item;
+  }
+  function colors(item, index) {
+    const [accent, bg, border] = palette[index % palette.length];
+    item.style.setProperty('--accent', accent);
+    item.style.setProperty('--card', bg);
+    item.style.setProperty('--edge', border);
+    item.style.setProperty('--track', 'color-mix(in srgb, ' + accent + ' 22%, ' + bg + ')');
+  }
+  function control(label, action, glyph) {
+    const button = el('button', 'control');
+    button.type = 'button';
+    if (glyph) button.append(icon(glyph));
+    button.append(label);
+    button.addEventListener('click', action);
+    return button;
+  }
+  // Координаты ячейки: колонка, ряд, при необходимости число колонок.
+  const stations = [], МЕСТА = {"#закупка": [40.0, 12, 226, 30], "#карточка": [350.0, 12, 226, 30], "#продажи": [1224.0, 12, 226, 30], "#контора": [1534.0, 12, 226, 30], "ниши": [40.0, 50, 226, 74], "баер": [40.0, 276, 226, 74], "закупка": [40.0, 502, 226, 74], "паспорт": [350.0, 50, 226, 74], "автор": [350.0, 163, 226, 74], "инфографика": [350.0, 276, 226, 74], "инструкция": [350.0, 389, 226, 74], "лого": [350.0, 502, 226, 74], "отчётчик": [1224.0, 50, 226, 74], "отчёт": [1224.0, 163, 226, 74], "ctr": [1224.0, 276, 226, 74], "планёрка": [1224.0, 389, 226, 74], "возвраты": [1224.0, 502, 226, 74], "сторож": [1224.0, 615, 226, 74], "контролёр": [1534.0, 50, 226, 74], "Д151": [1534.0, 163, 226, 74], "файлы": [1534.0, 276, 226, 74], "презентация": [1534.0, 389, 226, 74], "журнал": [1534.0, 502, 226, 74], "руководство": [820.0, 18, 160, 46], "В91": [835.0, 122, 130, 50], "claude_home": [655.0, 250, 216, 94], "клод": [929.0, 250, 216, 94], "codex": [655.0, 440, 216, 94], "codex_work": [929.0, 440, 216, 94], "gemini": [792.0, 618, 216, 78]};
+  function station(parent, desktop, phone) {
+    stations.push({element: parent, desktop, phone});
+    field.append(parent);
+  }
+  function node(person, cls) {
+    const button = el('button', 'node ' + cls);
+    button.type = 'button';
+    button.dataset.person = person.id;
+    button.setAttribute('aria-controls', 'сведения');
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      // повторный клик по выбранному: паспорт закрыт — открыть, открыт — спрятать (выделение остаётся)
+      if (view.kind === 'person' && view.id === person.id) { closePanel(); }
+      else select(person.id);
+    });
+    people.set(person.id, person);
+    cards.set(person.id, button);
+    return button;
+  }
+  const ЧЕЙ = [['личный', 'Клод-1'], ['рабочий', 'Клод-2'], ['codex', 'Codex-1']], меньше = v => v ? percent(v) : '<1%';
+  const слово = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+  const дел = r => Object.values(r.дела).reduce((a, b) => a + b, 0);
+  const СЛОВА = {'заход': ['просьба', 'просьбы', 'просьб'], 'запуск': ['автозапуск', 'автозапуска', 'автозапусков'], 'проверка': ['проверка', 'проверки', 'проверок'], 'чат Codex': ['чат Codex', 'чата Codex', 'чатов Codex']};
+  function сделано(r) { return дел(r) ? Object.entries(r.дела).map(([k, n]) => слово(n, ...СЛОВА[k])).join(', ') + ' за ' + слово(r.дней, 'день', 'дня', 'дней') : 'пока ничего'; }
+  function лимитом(r) { return r.код ? 'считает программа внутри планёрки, своего лимита не тратит' : ЧЕЙ.filter(([k]) => r[k] != null).map(([k, n]) => n + ' ' + меньше(r[k])).join(', ') || 'не тратил'; }
+  function вклад(person) {
+    const r = person.работа, row = el('span', 'вклад');
+    for (const [k] of ЧЕЙ) if (r[k] != null) row.append(el('i', 'чип ' + k, меньше(r[k])));
+    if (!row.childElementCount) row.append(el('i', 'чип пусто', r.код ? 'без ИИ' : 'не тратил'));
+    row.append(el('b', 'дела', дел(r) ? слово(дел(r), 'дело', 'дела', 'дел') : 'дел нет'));
+    row.title = 'Лимит: ' + лимитом(r) + '.\nСделано: ' + сделано(r) + '.';
+    return row;
+  }
+  function slot(button, desktop, phone) {
+    const wrap = el('div', 'slot');
+    wrap.append(button);
+    station(wrap, desktop, phone);
+  }
+  function actor(person, cls, glyph, caption) {
+    const button = node(person, 'actor ' + cls);
+    if (marks[person.id]) button.append(mark(person.id));
+    else if (glyph) button.append(icon(glyph));
+    button.append(el('strong', '', person.имя));
+    if (caption) button.append(el('span', 'caption', caption));
+    if (person.модель) button.append(el('span', 'model', person.модель));
+    return button;
+  }
+  // Коды узлов В91 (Владелец) и Д151 (Диспетчер) сохраняют исходную фазу огоньков.
+  const public_ = Boolean(data.для_руководства);
+  document.body.classList.toggle('public', public_);
+  document.body.classList.toggle('shot', Boolean(data.для_снимка));
+  const brand = public_ ? 'Claude' : 'Клод';
+  const narrow = matchMedia('(max-width: 900px)'), pan = document.querySelector('.pan'), board = document.querySelector('.board');
+  let scale = 1, zoomed = false;
+  if (public_) {
+    document.querySelector('.subtitle').textContent = 'Магазин «Жайлау Home» на Kaspi · демо-цифры';
+  }
+  const owner = {id: 'В91', имя: 'Владелец', делает: public_ ? 'Ставит задачи, проверяет результат, размещает карточки и обложки на Kaspi.' : 'Ставит задачи и решает.'};
+  const foreman = {id: 'клод', имя: 'Клод-2', делает: public_ ? 'Один ИИ по очереди исполняет все роли на карте.' : 'Один Клод по очереди выполняет все роли ниже.', ...data.клод};
+  slot(actor(owner, 'owner', 'person'), [3, 2], [1, 1]);
+  slot(actor(data.руководство, 'manager', 'team'), [3, 3], [2, 1]);
+  slot(actor(foreman, 'foreman', 'core', ''), [3, 4, 1, 2], [1, 2, 2]);
+  data.помощники.forEach((person, index) => {
+    slot(actor(person, 'helper'), [3, 6 + index], [index + 1, 3]);
+  });
+
+  // Фиксированные демо-цифры из встроенных данных.
+  const ЛИМ = {'клод': 'claude_work', claude_home: 'claude', codex: 'codex', codex_work: 'codex_work', gemini: 'gemini'};
+  function showLimits(all) {
+    for (const [id, key] of Object.entries(ЛИМ)) {
+      const card = cards.get(id), one = key && all[key], box = el('span', 'лимиты');
+      if (one) {
+        for (const [label, used] of Object.entries(one)) {
+          const row = el('span', 'лимит' + (used >= 85 ? ' много' : ''));
+          row.append(el('span', '', label), track(used), el('b', '', percent(used)));
+          row.title = 'Потрачено за период «' + label + '» — ' + percent(used) + ' (демо-цифры).';
+          box.append(row);
+        }
+      } else box.append(el('span', 'нет-лимита', 'расход не виден'));
+      card.append(box);
+    }
+  }
+  showLimits(data.лимиты);
+
+  const readiness = new Map([
+    ['работает', ['ready', 'Выполняет рабочие задачи']],
+    ['проба', ['trial', 'Проходит проверку в работе']],
+    ['каркас', ['draft', 'Есть заготовка роли']],
+    ['нет инструкции', ['missing', 'Своя инструкция ещё не написана']]
+  ]);
+  function stateOf(person) {
+    return person.готовность || (person.инструкция === 'нет' ? 'нет инструкции' : '');
+  }
+  function stateBadge(state) {
+    return el('span', 'state ' + (readiness.get(state)?.[0] || ''), state);
+  }
+  const stateKeys = document.querySelector('.state-keys');
+  for (const [state, [, description]] of readiness) {
+    const key = el('div', 'state-key');
+    key.append(stateBadge(state), el('span', '', description));
+    stateKeys.append(key);
+  }
+
+  const teams = data.отделы.map(dept => data.сотрудники.filter(p => p.отдел === dept.id));
+  const rowCount = Math.max(6, ...teams.map(team => team.length));
+  document.querySelector('.map-count').textContent = data.отделы.length + ' цеха · ' + data.сотрудники.length + ' агентов';
+  data.отделы.forEach((dept, index) => {
+    const col = [1, 2, 4, 5][index], team = teams[index];
+    const phoneCol = index % 2 + 1;
+    const first = index < 2 ? 4 : 5 + teams[index - 2].length;
+    const heading = el('h2', 'dept-heading');
+    const toggle = control(dept.имя, () => {
+      change(view.kind === 'department' && view.id === dept.id ? {kind: 'all'} : {kind: 'department', id: dept.id});
+    });
+    toggle.className = 'dept-toggle';
+    toggle.append(el('span', 'team-size', team.length));
+    colors(heading, index);
+    heading.append(toggle);
+    station(heading, [col, 1], [phoneCol, first]);
+    heading.dataset.dept = dept.id;
+    departments.set(dept.id, {dept, index, heading, toggle, team});
+    team.forEach((person, i) => {
+      const button = node(person, 'staff');
+      colors(button, index);
+      const state = stateOf(person), badgeClass = readiness.get(state)?.[0];
+      if (badgeClass) button.classList.add('is-' + badgeClass);
+      button.append(el('strong', '', person.имя));
+      if (person.коротко) button.append(el('span', 'note about', person.коротко));
+      const meta = el('span', 'staff-meta');
+      if (person.модель) meta.append(el('span', 'model', person.модель));
+      if (state) meta.append(stateBadge(state));
+      button.append(meta, вклад(person));
+      const row = team.length <= 2 ? Math.round((i + 1) * (rowCount + 1) / (team.length + 1)) :
+        1 + Math.round(i * (rowCount - 1) / (team.length - 1));
+      slot(button, [col, 1 + row], [phoneCol, first + 1 + i]);
+    });
+  });
+  panel.id = 'сведения';
+  const allButton = control('', () => change({kind: 'all'}), 'map');
+  allButton.title = 'Вся карта'; allButton.setAttribute('aria-label', 'Вся карта');
+  document.querySelector('.map-actions').append(allButton);
+  // Сценарии сгруппированы по отделам в порядке из встроенных данных.
+  const routeGroups = new Map();
+  for (const route of data.маршруты) {
+    const button = control(route.имя, () => change({kind: 'route', route, step: 0}), 'flow');
+    button.disabled = !route.шаги.length;
+    let group = routeGroups.get(route.отдел);
+    if (!group) {
+      group = el('div', 'route-group');
+      const index = data.отделы.findIndex(d => d.id === route.отдел);
+      group.append(el('span', 'route-group-name', index >= 0 ? data.отделы[index].имя.replace('Цех: ', '') : ''));
+      if (index >= 0) colors(group, index);
+      group.items = el('div', 'route-group-items');
+      group.append(group.items);
+      routeGroups.set(route.отдел, group);
+      routeTabs.append(group);
+    }
+    group.items.append(button);
+    routeButtons.set(route, button);
+  }
+  // колонки как на карте: отдел с большим числом сценариев — шире, в две подколонки
+  const groupList = [...routeGroups.values()];
+  for (const g of groupList) g.items.classList.toggle('wide', g.items.childElementCount > 3);
+  routeTabs.style.setProperty('--route-cols', groupList.map(g => g.items.classList.contains('wide') ? 'minmax(0, 2fr)' : 'minmax(0, 1fr)').join(' '));
+  const issues = data.проблемы ?? [], scenarios = data.сценарии ?? [];
+  let issueButton, scenarioMenu;
+  if (issues.length) {
+    issueButton = control('Проблемы: ' + issues.length, () => change({kind: view.kind === 'issues' ? 'all' : 'issues'}));
+    issueButton.classList.add('issues');
+    options.append(issueButton);
+  }
+  if (scenarios.length) {
+    scenarioMenu = el('select');
+    scenarioMenu.setAttribute('aria-label', 'Что если…');
+    scenarioMenu.add(new Option('Что если…', ''));
+    scenarios.forEach((scenario, i) => scenarioMenu.add(new Option(scenario.имя, i)));
+    scenarioMenu.addEventListener('change', () => change(scenarioMenu.value === '' ? {kind: 'all'} :
+      {kind: 'scenario', scenario: scenarios[Number(scenarioMenu.value)]}));
+    options.append(scenarioMenu);
+  }
+  const back = control('Назад', () => advance(-1), 'back');
+  const next = control('Дальше', () => advance(1), 'next');
+  const play = control('Автопоказ', togglePlay, 'play');
+  next.classList.add('forward');
+  const stepsBar = document.querySelector('.step-buttons');
+  const nextRoute = control('Следующий сценарий', () => {
+    const i = data.маршруты.indexOf(view.route);
+    if (i >= 0 && i < data.маршруты.length - 1) change({kind: 'route', route: data.маршруты[i + 1], step: 0});
+  }, 'next');
+  nextRoute.classList.add('forward');
+  stepsBar.append(back, next, play, nextRoute);
+
+  // В паспортах используется небольшой набор Markdown. Содержимое всегда остаётся текстом.
+  function inline(parent, source) {
+    const tokens = /(`[^`]+`|\*\*[\s\S]+?\*\*)/g;
+    let end = 0;
+    for (const match of source.matchAll(tokens)) {
+      parent.append(source.slice(end, match.index));
+      if (match[0].startsWith('`')) parent.append(el('code', '', match[0].slice(1, -1)));
+      else {
+        const bold = el('strong');
+        inline(bold, match[0].slice(2, -2));
+        parent.append(bold);
+      }
+      end = match.index + match[0].length;
+    }
+    parent.append(source.slice(end));
+  }
+  function markdown(parent, source) {
+    const lines = String(source || '').split(/\r?\n/);
+    const bullet = /^\s*(?:[-*]|(\d+)[.)])\s+(.*)$/;
+    const tableRule = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/;
+    const startsTable = i => lines[i]?.includes('|') && tableRule.test(lines[i + 1] || '');
+    let i = 0;
+    while (i < lines.length) {
+      if (!lines[i].trim()) { i++; continue; }
+      if (startsTable(i)) {
+        const scroll = el('div', 'table-scroll'), table = el('table'), head = table.createTHead(), body = table.createTBody();
+        function row(line, section, tag) {
+          const tr = section.insertRow();
+          for (const value of line.trim().replace(/^\||\|$/g, '').split('|')) {
+            const cell = el(tag);
+            if (tag === 'th') cell.scope = 'col';
+            inline(cell, value.trim());
+            tr.append(cell);
+          }
+        }
+        row(lines[i], head, 'th');
+        i += 2;
+        while (i < lines.length && /^\s*\|/.test(lines[i])) row(lines[i++], body, 'td');
+        scroll.tabIndex = 0;
+        scroll.setAttribute('aria-label', 'Таблица паспорта');
+        scroll.append(table);
+        parent.append(scroll);
+      } else if (bullet.test(lines[i])) {
+        const ordered = Boolean(lines[i].match(bullet)[1]), list = el(ordered ? 'ol' : 'ul');
+        let item;
+        while (i < lines.length && (item = lines[i].match(bullet)) && Boolean(item[1]) === ordered) {
+          const text = [item[2]];
+          i++;
+          while (i < lines.length && lines[i].trim() && !bullet.test(lines[i]) && !startsTable(i)) text.push(lines[i++].trim());
+          const li = el('li');
+          inline(li, text.join(' '));
+          list.append(li);
+        }
+        parent.append(list);
+      } else {
+        const text = [lines[i++].trim()], p = el('p');
+        while (i < lines.length && lines[i].trim() && !bullet.test(lines[i]) && !startsTable(i)) text.push(lines[i++].trim());
+        inline(p, text.join(' '));
+        parent.append(p);
+      }
+    }
+  }
+  function addPassport(person) {
+    const passport = person.паспорт, article = el('div', 'passport');
+    for (const [name, source] of Object.entries(passport.разделы || {})) {
+      const section = el('section');
+      section.append(el('h3', '', name));
+      markdown(section, source);
+      article.append(section);
+    }
+    if (passport.статус) {
+      const source = el('section', 'passport-source');
+      source.append(el('h3', '', 'Статус паспорта'));
+      markdown(source, passport.статус);
+      article.append(source);
+    }
+    panel.append(article);
+  }
+  const подробно = control('Подробно', openPanel);
+  подробно.classList.add('подробно');
+  // В публичной карте нет переходов к внутренним материалам.
+  const кнопки = el('div', 'кнопки');
+  function ссылка(person) {
+    const go = person?.перейти;
+    if (!go) return null;
+    const a = el('a', 'control перейти', 'Перейти ↗');
+    a.href = go.адрес; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Откроется: ' + go.куда;
+    return a;
+  }
+  function showPanel() {
+    кнопки.replaceChildren(); кнопки.remove();
+    if (view.kind === 'person') {
+      const go = ссылка(people.get(view.id));
+      if (go) кнопки.append(go);
+      if (view.hidePanel) кнопки.append(подробно);
+      if (кнопки.childElementCount) cards.get(view.id).parentElement.append(кнопки);
+    }
+    panel.hidden = view.kind !== 'person' || Boolean(view.hidePanel);
+    if (panel.hidden) return;
+    const selected = view.id, person = people.get(selected);
+    const department = departments.get(person.отдел);
+    const head = el('div', 'panel-head');
+    if (department) {
+      const context = el('p', 'context', department.dept.имя);
+      colors(context, department.index);
+      head.append(context);
+    }
+    const close = control('Закрыть', closePanel);
+    close.classList.add('close');
+    head.append(close);
+    const title = el('h2', '', person.имя);
+    if (marks[selected]) title.prepend(mark(selected));
+    title.id = 'имя-в-панели';
+    panel.replaceChildren(head, title);
+    if (stateOf(person)) panel.append(stateBadge(stateOf(person)));
+    if (person.паспорт?.файл) panel.append(el('code', 'file-path', person.паспорт.файл));
+    if (person.работа) {
+      const cost = el('dl');
+      cost.append(el('dt', '', 'Лимит'), el('dd', '', лимитом(person.работа)), el('dt', '', 'Сделано'), el('dd', '', сделано(person.работа)));
+      panel.append(cost);
+    }
+    if (person.модель) {
+      const box = el('div', 'model-box');
+      box.append(el('span', 'model', 'Модель ' + person.модель), el('p', '', person.почему));
+      panel.append(box);
+    }
+    if (person.паспорт) addPassport(person);
+    else {
+      const details = el('dl');
+      for (const [label, value] of [['Делает', person.делает], ['Получает', person.получает],
+        ['Отдаёт', person.отдаёт], ['Инструкция', person.где]]) {
+        if (value) details.append(el('dt', '', label), el('dd', '', value));
+      }
+      panel.append(details);
+    }
+    if (selected === foreman.id) {
+      const section = el('section', 'transfers'), list = el('ul');
+      for (const one of data.сотрудники) list.append(el('li', '', one.имя));
+      section.append(el('h3', '', 'Роли'), list);
+      panel.append(section);
+    }
+    for (const [label, own, other] of [['Кому передаёт', 'от', 'к'], ['От кого получает', 'к', 'от']]) {
+      const rows = links.filter(link => link[own] === selected);
+      if (rows.length) panel.append(transferList(label, rows, other));
+    }
+    panel.scrollTop = 0;
+    positionPanel();
+    if (!reduced.matches) {
+      const offset = panel.classList.contains('left') ? -34 : 34;
+      panel.animate([{transform: 'translateX(' + offset + 'px)', opacity: .65}, {transform: 'none', opacity: 1}],
+        {duration: 180, easing: 'ease-out'});
+    }
+    close.focus({preventScroll: true});
+  }
+  function positionPanel() {
+    if (view.kind !== 'person') return;
+    const button = cards.get(view.id).getBoundingClientRect(), board = pan.getBoundingClientRect();
+    panel.classList.toggle('left', button.left + button.width / 2 > board.left + board.width * .52);
+  }
+  function select(id) { change({kind: 'person', id, hidePanel: true}); }
+  // «Закрыть» прячет только паспорт: агент и его связи остаются выделены, чтобы видеть, что к чему идёт.
+  // Второй раз (Esc) — снять выделение совсем.
+  function closePanel() {
+    const from = cards.get(view.id);
+    if (view.kind === 'person' && !view.hidePanel) { view.hidePanel = true; showPanel(); updateStrip(); }
+    else change({kind: 'all'});
+    from?.focus({preventScroll: true});
+  }
+  function openPanel() {
+    if (view.kind !== 'person') return;
+    view.hidePanel = false; showPanel(); updateStrip();
+  }
+  function transferList(title, rows, otherEnd) {
+    const section = el('section', 'transfers');
+    section.append(el('h3', '', title));
+    if (rows.length) {
+      const list = el('ul');
+      for (const link of rows) {
+        const item = el('li');
+        item.append(el('b', '', people.get(link[otherEnd]).имя), ' — ' + link.что);
+        if (link.как) item.append(el('small', '', link.как));
+        list.append(item);
+      }
+      section.append(list);
+    } else section.append(el('p', '', 'Передач в карте нет.'));
+    return section;
+  }
+  function chart(title, caption, rows, interactive) {
+    const block = el('section', 'chart'), name = el('h3', '', title);
+    const own = {Claude: 'клод', Клод: 'клод', Codex: 'codex'}[title.split(' ')[0]];
+    if (own) name.prepend(mark(own));
+    block.append(name);
+    if (caption) block.append(el('p', '', caption));
+    const bars = el('div', 'bars');
+    for (const row of rows) {
+      const bar = el(interactive ? 'button' : 'div', 'bar-row');
+      const dept = departments.get(people.get(row.id)?.отдел);
+      if (dept) colors(bar, dept.index);
+      bar.append(el('span', '', row.имя), track(row.доля), el('span', 'amount', percent(row.доля)));
+      if (interactive) {
+        bar.type = 'button';
+        bar.addEventListener('click', () => {
+          select(row.id);
+          const target = cards.get(row.id);
+          target.scrollIntoView({block: 'nearest', inline: 'nearest'});
+          document.getElementById('карта').scrollIntoView({block: 'start'});
+        });
+      }
+      bars.append(bar);
+    }
+    block.append(bars);
+    document.querySelector('.charts').append(block);
+  }
+  document.querySelector('footer').append(
+    el('p', '', 'Лимиты ИИ на карте — демо-цифры. Они не обновляются.'),
+    el('p', '', 'Доли по агентам показывают, как распределяется работа внутри каждой учётной записи.'),
+    el('p', '', 'Названия магазинов, цены и объёмы заказов в примерах вымышлены.')
+  );
+
+  function edgeRecord(from, to, kind, link) {
+    const group = svg('g', {class: kind, 'data-from': from, 'data-to': to});
+    const path = svg('path', {class: 'edge'});
+    group.append(svg('path', {class: 'оплётка'}), path);
+    if (!link || link.статус === 'работает') group.append(svg('path', {class: 'блик'}));
+    const dept = departments.get(people.get(from).отдел);
+    group.style.setProperty('--wire', dept ? palette[dept.index][0] : {клод: '#3ddc84', claude_home: '#ff8a3d', gemini: '#8fb0ff'}[from] || '#c3cad6');
+    if (kind === 'role') {
+      document.getElementById('роли').append(group);
+    } else {
+      group.classList.toggle('unwritten', link.статус !== 'работает');
+      path.setAttribute('marker-end', 'url(#стрелка)');
+      document.getElementById('передачи').append(group);
+    }
+    return {from, to, group, path, link};
+  }
+const ПРОВОДКА = {"руководство>В91": [[948, 64], [948, 122]], "возвраты>планёрка": [[1272, 502], [1272, 463]], "паспорт>автор": [[564, 124], [564, 163]], "автор>инфографика": [[558, 237], [558, 276]], "ctr>планёрка": [[1242, 350], [1242, 389]], "Д151>файлы": [[1566, 237], [1566, 276]], "паспорт>инфографика": [[350, 114], [342, 114], [342, 288], [350, 288]], "сторож>планёрка": [[1450, 624], [1458, 624], [1458, 456], [1450, 456]], "закупка>баер": [[246, 502], [246, 350]], "баер>ниши": [[234, 276], [234, 124]], "В91>клод": [[942, 172], [942, 250]], "В91>claude_home": [[852, 172], [852, 250]], "ниши>паспорт": [[266, 90], [350, 90]], "отчётчик>контролёр": [[1450, 72], [1534, 72]], "отчёт>Д151": [[1450, 180], [1534, 180]], "claude_home>инфографика": [[655, 294], [576, 294]], "клод>ctr": [[1145, 330], [1224, 330]], "паспорт>инструкция": [[350, 108], [336, 108], [336, 396], [350, 396]], "отчётчик>планёрка": [[1450, 114], [1470, 114], [1470, 396], [1450, 396]], "журнал>Д151": [[1760, 510], [1770, 510], [1770, 228], [1760, 228]], "инструкция>codex": [[576, 456], [655, 456]], "лого>codex": [[576, 510], [655, 510]], "руководство>клод": [[972, 64], [972, 250]], "claude_home>автор": [[655, 258], [564, 258], [564, 237]], "клод>отчёт": [[1134, 250], [1134, 198], [1224, 198]], "отчётчик>Д151": [[1450, 102], [1488, 102], [1488, 174], [1534, 174]], "инструкция>баер": [[350, 402], [258, 402], [258, 350]], "Д151>ctr": [[1534, 192], [1458, 192], [1458, 288], [1450, 288]], "claude_home>инструкция": [[672, 344], [672, 396], [576, 396]], "ниши>закупка": [[40, 114], [30, 114], [30, 510], [40, 510]], "отчётчик>возвраты": [[1450, 108], [1482, 108], [1482, 510], [1450, 510]], "инфографика>codex": [[576, 342], [588, 342], [588, 450], [655, 450]], "отчётчик>руководство": [[1224, 60], [1212, 60], [1212, 42], [980, 42]], "отчёт>В91": [[1224, 192], [954, 192], [954, 172]], "автор>В91": [[576, 180], [846, 180], [846, 172]], "claude_home>паспорт": [[666, 250], [666, 102], [576, 102]], "клод>отчётчик": [[1122, 250], [1122, 96], [1224, 96]], "отчётчик>В91": [[1224, 78], [954, 78], [954, 122]], "Д151>планёрка": [[1534, 210], [1488, 210], [1488, 402], [1450, 402]], "ctr>В91": [[1224, 288], [1194, 288], [1194, 150], [965, 150]], "claude_home>ctr": [[864, 344], [864, 360], [1236, 360], [1236, 350]], "клод>инфографика": [[936, 344], [936, 366], [564, 366], [564, 350]], "claude_home>баер": [[655, 264], [258, 264], [258, 276]], "клод>файлы": [[1145, 264], [1542, 264], [1542, 276]], "claude_home>отчёт": [[858, 250], [858, 216], [1224, 216]], "инструкция>gemini": [[576, 450], [582, 450], [582, 630], [792, 630]], "паспорт>codex": [[576, 108], [612, 108], [612, 462], [655, 462]], "клод>Д151": [[1145, 270], [1548, 270], [1548, 237]], "claude_home>планёрка": [[858, 344], [858, 402], [1224, 402]], "клод>инструкция": [[942, 344], [942, 408], [576, 408]], "инфографика>codex_work": [[576, 336], [594, 336], [594, 540], [936, 540], [936, 534]], "клод>презентация": [[1134, 344], [1134, 366], [1542, 366], [1542, 389]], "claude_home>отчётчик": [[816, 250], [816, 72], [1224, 72]], "ctr>gemini": [[1224, 342], [1206, 342], [1206, 630], [1008, 630]], "планёрка>руководство": [[1224, 396], [1200, 396], [1200, 54], [980, 54]], "клод>контролёр": [[1128, 250], [1128, 156], [1542, 156], [1542, 124]], "claude_home>ниши": [[655, 270], [252, 270], [252, 124]], "лого>В91": [[576, 546], [894, 546], [894, 172]], "клод>журнал": [[1128, 344], [1128, 372], [1524, 372], [1524, 510], [1534, 510]], "claude_home>закупка": [[666, 344], [666, 372], [252, 372], [252, 502]], "ctr>инфографика": [[1224, 336], [1194, 336], [1194, 354], [600, 354], [600, 330], [576, 330]], "Д151>руководство": [[1548, 163], [1548, 150], [1206, 150], [1206, 48], [980, 48]], "файлы>В91": [[1534, 288], [1464, 288], [1464, 144], [965, 144]], "claude_home>файлы": [[864, 250], [864, 210], [1188, 210], [1188, 258], [1554, 258], [1554, 276]], "клод>баер": [[936, 250], [936, 240], [618, 240], [618, 252], [246, 252], [246, 276]], "сторож>В91": [[1224, 624], [1182, 624], [1182, 396], [912, 396], [912, 172]], "claude_home>сторож": [[846, 344], [846, 414], [1176, 414], [1176, 636], [1224, 636]], "codex>журнал": [[864, 534], [864, 582], [1542, 582], [1542, 576]], "codex>отчётчик": [[871, 450], [888, 450], [888, 204], [1116, 204], [1116, 90], [1224, 90]], "claude_home>Д151": [[846, 250], [846, 198], [1110, 198], [1110, 138], [1554, 138], [1554, 163]], "презентация>В91": [[1760, 396], [1776, 396], [1776, 132], [965, 132]], "claude_home>презентация": [[840, 344], [840, 420], [1200, 420], [1200, 474], [1542, 474], [1542, 463]], "claude_home>контролёр": [[810, 250], [810, 6], [1458, 6], [1458, 66], [1534, 66]], "клод>ниши": [[948, 250], [948, 234], [618, 234], [618, 144], [258, 144], [258, 124]], "закупка>В91": [[266, 522], [330, 522], [330, 156], [835, 156]], "claude_home>журнал": [[834, 344], [834, 426], [1194, 426], [1194, 480], [1542, 480], [1542, 502]], "клод>закупка": [[929, 336], [900, 336], [900, 588], [258, 588], [258, 576]], "инфографика>файлы": [[576, 288], [600, 288], [600, 228], [1182, 228], [1182, 252], [1560, 252], [1560, 276]], "автор>Д151": [[576, 222], [1206, 222], [1206, 246], [1542, 246], [1542, 237]], "сторож>закупка": [[1224, 642], [1170, 642], [1170, 594], [252, 594], [252, 576]], "автор>файлы": [[576, 216], [606, 216], [606, 432], [1188, 432], [1188, 486], [1518, 486], [1518, 342], [1534, 342]], "паспорт>Д151": [[350, 102], [324, 102], [324, 600], [1782, 600], [1782, 222], [1760, 222]], "инфографика>Д151": [[350, 342], [342, 342], [342, 606], [1788, 606], [1788, 216], [1760, 216]], "ниши>gemini": [[266, 108], [306, 108], [306, 636], [792, 636]], "ниши>Д151": [[266, 102], [318, 102], [318, 612], [1212, 612], [1212, 588], [1512, 588], [1512, 228], [1534, 228]], "баер>Д151": [[266, 342], [300, 342], [300, 582], [858, 582], [858, 576], [1212, 576], [1212, 492], [1506, 492], [1506, 222], [1534, 222]], "закупка>Д151": [[246, 576], [246, 702], [1500, 702], [1500, 216], [1534, 216]], "ниши>презентация": [[40, 108], [24, 108], [24, 708], [1518, 708], [1518, 492], [1548, 492], [1548, 463]], "отчётчик>отчёт": [[1374, 124], [1374, 163]], "codex_work>журнал": [[1134, 534], [1134, 696], [1548, 696], [1548, 576]], "закупка>паспорт": [[266, 516], [312, 516], [312, 96], [350, 96]], "В91>возвраты": [[906, 172], [906, 564], [1224, 564]], "gemini>журнал": [[996, 696], [996, 714], [1554, 714], [1554, 576]], "баер>В91": [[240, 276], [240, 150], [835, 150]], "инструкция>файлы": [[564, 463], [564, 474], [588, 474], [588, 570], [1200, 570], [1200, 594], [1494, 594], [1494, 336], [1534, 336]], "инструкция>Д151": [[576, 402], [852, 402], [852, 378], [1476, 378], [1476, 204], [1534, 204]]}, ЛИНИИ = [{"от": "клод", "к": "контролёр", "назад": true, "роль": false, "р": false, "доля": 9}, {"от": "клод", "к": "журнал", "назад": false, "роль": false, "р": false}, {"от": "claude_home", "к": "журнал", "назад": false, "роль": false, "р": false}, {"от": "claude_home", "к": "контролёр", "назад": true, "роль": false, "р": false, "доля": 10}, {"от": "ниши", "к": "закупка", "назад": true, "роль": false, "р": false}, {"от": "ниши", "к": "Д151", "назад": true, "роль": false, "р": false}, {"от": "ниши", "к": "паспорт", "назад": false, "роль": false, "р": false}, {"от": "паспорт", "к": "инфографика", "назад": false, "роль": false, "р": false}, {"от": "паспорт", "к": "инструкция", "назад": false, "роль": false, "р": false}, {"от": "инфографика", "к": "codex", "назад": true, "роль": false, "р": false}, {"от": "ctr", "к": "инфографика", "назад": true, "роль": false, "р": false}, {"от": "ctr", "к": "gemini", "назад": false, "роль": false, "р": false}, {"от": "инфографика", "к": "файлы", "назад": false, "роль": false, "р": false}, {"от": "отчёт", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "Д151", "к": "руководство", "назад": false, "роль": false, "р": false}, {"от": "руководство", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "В91", "к": "клод", "назад": false, "роль": false, "р": false}, {"от": "отчётчик", "к": "руководство", "назад": false, "роль": false, "р": false}, {"от": "отчётчик", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "отчётчик", "к": "планёрка", "назад": false, "роль": false, "р": false}, {"от": "отчётчик", "к": "возвраты", "назад": false, "роль": false, "р": false}, {"от": "сторож", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "сторож", "к": "закупка", "назад": false, "роль": false, "р": false}, {"от": "сторож", "к": "планёрка", "назад": false, "роль": false, "р": false}, {"от": "возвраты", "к": "планёрка", "назад": false, "роль": false, "р": false}, {"от": "планёрка", "к": "руководство", "назад": false, "роль": false, "р": false}, {"от": "паспорт", "к": "автор", "назад": false, "роль": false, "р": false}, {"от": "автор", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "ctr", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "презентация", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "файлы", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "закупка", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "инструкция", "к": "codex", "назад": true, "роль": false, "р": false}, {"от": "инструкция", "к": "gemini", "назад": true, "роль": false, "р": false}, {"от": "отчётчик", "к": "контролёр", "назад": false, "роль": false, "р": false}, {"от": "отчётчик", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "ниши", "к": "gemini", "назад": true, "роль": false, "р": false}, {"от": "закупка", "к": "баер", "назад": false, "роль": false, "р": false}, {"от": "баер", "к": "ниши", "назад": false, "роль": false, "р": false}, {"от": "паспорт", "к": "codex", "назад": true, "роль": false, "р": false}, {"от": "инструкция", "к": "баер", "назад": true, "роль": false, "р": false}, {"от": "автор", "к": "инфографика", "назад": true, "роль": false, "р": false}, {"от": "автор", "к": "файлы", "назад": true, "роль": false, "р": false}, {"от": "Д151", "к": "ctr", "назад": true, "роль": false, "р": false}, {"от": "ctr", "к": "планёрка", "назад": true, "роль": false, "р": false}, {"от": "Д151", "к": "планёрка", "назад": true, "роль": false, "р": false}, {"от": "закупка", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "баер", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "паспорт", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "автор", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "инфографика", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "отчёт", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "журнал", "к": "Д151", "назад": false, "роль": false, "р": false}, {"от": "лого", "к": "codex", "назад": true, "роль": false, "р": false}, {"от": "лого", "к": "В91", "назад": false, "роль": false, "р": false}, {"от": "руководство", "к": "клод", "назад": false, "роль": false, "р": false}, {"от": "Д151", "к": "файлы", "назад": false, "роль": false, "р": false}, {"от": "ниши", "к": "презентация", "назад": false, "роль": false, "р": false}, {"от": "codex", "к": "отчётчик", "назад": false, "роль": false, "р": false}, {"от": "В91", "к": "claude_home", "назад": false, "роль": false, "р": false}, {"от": "codex", "к": "журнал", "назад": false, "роль": false, "р": false}, {"от": "инфографика", "к": "codex_work", "назад": true, "роль": false, "р": false}, {"от": "закупка", "к": "паспорт", "назад": false, "роль": false, "р": true}, {"от": "инструкция", "к": "файлы", "назад": false, "роль": false, "р": true}, {"от": "отчётчик", "к": "отчёт", "назад": false, "роль": false, "р": true}, {"от": "В91", "к": "возвраты", "назад": false, "роль": false, "р": true}, {"от": "баер", "к": "В91", "назад": false, "роль": false, "р": true}, {"от": "инструкция", "к": "Д151", "назад": false, "роль": false, "р": true}, {"от": "codex_work", "к": "журнал", "назад": false, "роль": false, "р": true}, {"от": "gemini", "к": "журнал", "назад": false, "роль": false, "р": true}, {"от": "claude_home", "к": "ctr", "назад": false, "роль": true, "р": false, "доля": 9}, {"от": "claude_home", "к": "автор", "назад": false, "роль": true, "р": false, "доля": 0}, {"от": "claude_home", "к": "баер", "назад": false, "роль": true, "р": false, "доля": 0}, {"от": "claude_home", "к": "закупка", "назад": false, "роль": true, "р": false, "доля": 12}, {"от": "claude_home", "к": "инструкция", "назад": false, "роль": true, "р": false, "доля": 4}, {"от": "claude_home", "к": "инфографика", "назад": false, "роль": true, "р": false, "доля": 16}, {"от": "claude_home", "к": "ниши", "назад": false, "роль": true, "р": false, "доля": 18}, {"от": "claude_home", "к": "отчёт", "назад": false, "роль": true, "р": false, "доля": 10}, {"от": "claude_home", "к": "отчётчик", "назад": false, "роль": true, "р": false, "доля": 0}, {"от": "claude_home", "к": "паспорт", "назад": false, "роль": true, "р": false, "доля": 5}, {"от": "claude_home", "к": "планёрка", "назад": false, "роль": true, "р": false, "доля": 0}, {"от": "claude_home", "к": "презентация", "назад": false, "роль": true, "р": false, "доля": 5}, {"от": "claude_home", "к": "файлы", "назад": false, "роль": true, "р": false, "доля": 3}, {"от": "claude_home", "к": "Д151", "назад": false, "роль": true, "р": false, "доля": 8}, {"от": "клод", "к": "ctr", "назад": false, "роль": true, "р": false, "доля": 6}, {"от": "клод", "к": "баер", "назад": false, "роль": true, "р": false, "доля": 0}, {"от": "клод", "к": "закупка", "назад": false, "роль": true, "р": false, "доля": 8}, {"от": "клод", "к": "инструкция", "назад": false, "роль": true, "р": false, "доля": 4}, {"от": "клод", "к": "инфографика", "назад": false, "роль": true, "р": false, "доля": 20}, {"от": "клод", "к": "ниши", "назад": false, "роль": true, "р": false, "доля": 17}, {"от": "клод", "к": "отчёт", "назад": false, "роль": true, "р": false, "доля": 16}, {"от": "клод", "к": "отчётчик", "назад": false, "роль": true, "р": false, "доля": 0}, {"от": "клод", "к": "презентация", "назад": false, "роль": true, "р": false, "доля": 2}, {"от": "клод", "к": "файлы", "назад": false, "роль": true, "р": false, "доля": 3}, {"от": "клод", "к": "Д151", "назад": false, "роль": true, "р": false, "доля": 15}, {"от": "claude_home", "к": "сторож", "назад": false, "роль": true, "р": false, "доля": 0}];
+  // Одна линия на пару: «туда и обратно» — стрелки с двух концов. Провод от Клода тем толще, чем больше он работал за агента.
+  const найти = (a, b) => links.find(l => l.от === a && l.к === b);
+  for (const line of ЛИНИИ) {
+    const edge = edgeRecord(line.от, line.к, line.роль ? 'role' : 'transfer', line.роль ? undefined : найти(line.от, line.к));
+    edge.back = line.назад ? найти(line.к, line.от) : null; edge.доля = line.доля;
+    if (edge.back) edge.path.setAttribute('marker-start', edge.back.статус === 'работает' || edge.link.статус !== 'работает' ? 'url(#стрелка)' : 'url(#стрелка-ремонт)');
+    if (line.доля != null) edge.group.style.setProperty('--толщина', (2.2 + Math.min(line.доля, 28) / 28 * 2.4).toFixed(2));
+    (line.роль ? roleEdges : transferEdges).push(edge);
+  }
+  const edges = [...transferEdges, ...roleEdges];
+  const pair = (from, to) => from + '>' + to;
+  const edgeByPair = new Map([...roleEdges, ...transferEdges].map(edge => [pair(edge.from, edge.to), edge]));
+  for (const edge of edges) if (edge.back) edgeByPair.set(pair(edge.to, edge.from), edge);
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
+  function bounds(item, origin) {
+    // Координаты внутри карты не зависят от масштаба на экране.
+    const r = item.getBoundingClientRect(), x = (r.left - origin.left) / scale, y = (r.top - origin.top) / scale;
+    const w = r.width / scale, h = r.height / scale;
+    return {l: x, r: x + w, t: y, b: y + h, x: x + w / 2, y: y + h / 2, w, h};
+  }
+  // Каналы лежат в отступах и в промежутках реальной CSS-сетки.
+  function channels(tracks, gap, start, finish) {
+    let end = start;
+    const result = [{at: start / 2, width: start}];
+    tracks.forEach((size, i) => {
+      end += size;
+      const space = i === tracks.length - 1 ? finish : gap;
+      result.push({at: end + space / 2, width: space});
+      end += gap;
+    });
+    return result;
+  }
+  function roundedPath(points) {
+    const turns = [];
+    for (const p of points) {
+      const last = turns.at(-1), prev = turns.at(-2);
+      if (last && last[0] === p[0] && last[1] === p[1]) continue;
+      if (prev && ((prev[0] === last[0] && last[0] === p[0]) || (prev[1] === last[1] && last[1] === p[1]))) turns.pop();
+      turns.push(p);
+    }
+    const print = p => p.map(v => Number(v.toFixed(2))).join(' ');
+    const distance = (p, q) => Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]);
+    function toward(p, q, delta) {
+      return p.map((v, i) => v + Math.sign(q[i] - v) * delta);
+    }
+    let path = 'M' + print(turns[0]);
+    for (let i = 1; i < turns.length - 1; i++) {
+      const p = turns[i], prev = turns[i - 1], next = turns[i + 1];
+      const radius = Math.min(5, distance(prev, p) / 2, distance(p, next) / 2);
+      path += ' L' + print(toward(p, prev, radius)) + ' Q' + print(p) + ' ' + print(toward(p, next, radius));
+    }
+    return path + ' L' + print(turns.at(-1));
+  }
+  function segments(points) {
+    const result = [];
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i - 1], [xx, yy] = points[i];
+      if (x === xx && y === yy) continue;
+      result.push({vertical: x === xx, l: Math.min(x, xx), r: Math.max(x, xx), t: Math.min(y, yy), b: Math.max(y, yy)});
+    }
+    return result;
+  }
+  function pathScore(parts, boxes, previous) {
+    let score = parts.length * 11;
+    for (const s of parts) {
+      score += s.r - s.l + s.b - s.t;
+      for (const box of boxes) {
+        if (s.r > box.l + .25 && s.l < box.r - .25 && s.b > box.t + .25 && s.t < box.b - .25) score += 100000;
+      }
+      for (const other of previous) {
+        if (s.vertical === other.vertical) continue;
+        const v = s.vertical ? s : other, h = s.vertical ? other : s;
+        if (v.l > h.l && v.l < h.r && h.t > v.t && h.t < v.b) score += 30;
+      }
+    }
+    return score;
+  }
+  function portsFor(box, vertical) {
+    return [[box.first - 1, box.l], [box.last, box.r]].map(([index, x]) =>
+      ({box, index, x, channel: vertical[index], y: box.y}));
+  }
+  function routeEdges(rects, obstacles, vertical, horizontal) {
+    const previous = [], routes = [];
+    for (const edge of edges) {
+      let best, score = Infinity;
+      for (const a of portsFor(rects.get(edge.from), vertical)) {
+        for (const b of portsFor(rects.get(edge.to), vertical)) {
+          for (const bus of a.index === b.index ? [null] : horizontal) {
+            const x = a.channel.at, xx = b.channel.at;
+            const points = [[a.x, a.y], [x, a.y]];
+            if (bus) points.push([x, bus.at], [xx, bus.at]);
+            points.push([xx, b.y], [b.x, b.y]);
+            const parts = segments(points), cost = pathScore(parts, obstacles, previous);
+            if (cost < score) { score = cost; best = {edge, a, b, bus, parts}; }
+          }
+        }
+      }
+      previous.push(...best.parts);
+      routes.push(best);
+    }
+    return routes;
+  }
+  // Каждая сторона карточки получает отдельный ряд контактов.
+  function spreadPorts(routes) {
+    const ends = new Map();
+    for (const {a, b} of routes) {
+      for (const [port, other] of [[a, b], [b, a]]) {
+        const key = port.box.id + '/' + port.index;
+        if (!ends.has(key)) ends.set(key, []);
+        ends.get(key).push({port, other});
+      }
+    }
+    for (const group of ends.values()) {
+      group.sort((one, two) => one.other.y - two.other.y || one.other.x - two.other.x);
+      group.forEach(({port}, i) => {
+        const pitch = Math.min(5, (port.box.h - 16) / Math.max(1, group.length - 1));
+        port.y = port.box.y + (i - (group.length - 1) / 2) * pitch;
+      });
+    }
+  }
+  function reserve(channel, from, to) {
+    const span = {lo: Math.min(from, to), hi: Math.max(from, to)};
+    (channel.spans ||= []).push(span);
+    return span;
+  }
+  function spreadLanes(channel) {
+    const spans = channel.spans || [], tracks = [];
+    for (const span of spans) {
+      let track = tracks.findIndex(used => used.every(other => span.lo > other.hi + 8 || span.hi < other.lo - 8));
+      if (track < 0) { track = tracks.length; tracks.push([]); }
+      tracks[track].push(span);
+      span.track = track;
+    }
+    const pitch = Math.min(4, (channel.width - 6) / Math.max(1, tracks.length));
+    for (const span of spans) span.at = channel.at + (span.track - (tracks.length - 1) / 2) * pitch;
+  }
+  // Проводка разведена заранее, у каждого провода своя дорожка.
+  function draw() {
+    for (const edge of edges) {
+      const d = roundedPath(ПРОВОДКА[edge.from + '>' + edge.to]);
+      for (const path of edge.group.children) path.setAttribute('d', d);
+      edge.length = edge.path.getTotalLength();
+      edge.way = null;
+    }
+    positionPanel();
+    paint();
+  }
+  const issueBadges = [];
+  issues.forEach((issue, index) => {
+    const wrap = cards.get(issue.у)?.parentElement;
+    if (!wrap) return;
+    let badges = wrap.querySelector('.badges');
+    if (!badges) { badges = el('div', 'badges'); wrap.append(badges); }
+    const button = el('button', 'badge', index + 1);
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Проблема ' + (index + 1) + '. ' + issue.имя);
+    button.addEventListener('click', () => change({kind: 'issues', issue}));
+    badges.append(button);
+    issueBadges.push({button, issue});
+  });
+  const stallTags = new Map();
+  for (const [id, card] of cards) {
+    const tag = el('span', 'stall-tag', 'стоит');
+    tag.hidden = true;
+    card.append(tag);
+    stallTags.set(id, tag);
+  }
+  // Ток: огоньки рисуются на холсте. Частая связь — быстрее и гуще, редкая — медленнее и реже, ремонт — без тока.
+  const холст = document.querySelector('.ток'), кисть = холст.getContext('2d'), СВЕТ = new Map();
+  const ХОД = {часто: [165, 62], средне: [105, 120], редко: [58, 215]};
+  let подТоком = [], кадр = 0, прошлый = 0;
+  function искра(color) {
+    if (СВЕТ.has(color)) return СВЕТ.get(color);
+    const c = document.createElement('canvas'); c.width = c.height = 48;
+    const k = c.getContext('2d'), g = k.createRadialGradient(24, 24, 0, 24, 24, 24);
+    g.addColorStop(0, '#fff'); g.addColorStop(.2, '#fff'); g.addColorStop(.36, color); g.addColorStop(1, 'transparent');
+    k.fillStyle = g; k.fillRect(0, 0, 48, 48); СВЕТ.set(color, c); return c;
+  }
+  function дорога(edge) {
+    if (edge.way) return edge.way;
+    const n = Math.max(2, Math.ceil(edge.length / 3)), way = new Float32Array((n + 1) * 2);
+    for (let i = 0; i <= n; i++) { const p = edge.path.getPointAtLength(edge.length * i / n); way[i * 2] = p.x; way[i * 2 + 1] = p.y; }
+    return edge.way = way;
+  }
+  function ток(now) {
+    кадр = requestAnimationFrame(ток);
+    if (now - прошлый < 30) return;
+    прошлый = now;
+    const k = Math.min(2, scale * devicePixelRatio), w = Math.round(field.offsetWidth * k), h = Math.round(field.offsetHeight * k);
+    if (холст.width !== w || холст.height !== h) { холст.width = w; холст.height = h; }
+    кисть.setTransform(1, 0, 0, 1, 0, 0); кисть.clearRect(0, 0, w, h); кисть.setTransform(k, 0, 0, k, 0, 0);
+    кисть.globalCompositeOperation = 'lighter';
+    for (const {edge, speed, gap, phase, size, glow, назад} of подТоком) {
+      const way = дорога(edge), n = way.length / 2 - 1;
+      for (let s = (now / 1000 * speed + phase) % gap; s < edge.length; s += gap) {
+        const t = (назад ? 1 - s / edge.length : s / edge.length) * n, i = Math.min(n - 1, Math.floor(t)), f = t - i;
+        кисть.drawImage(glow, way[i * 2] + (way[i * 2 + 2] - way[i * 2]) * f - size / 2, way[i * 2 + 1] + (way[i * 2 + 3] - way[i * 2 + 1]) * f - size / 2, size, size);
+      }
+    }
+  }
+  const тумблер = document.querySelector('.тумблер');
+  let токВключён = true, спит = false;   // спит — фильм увёл схему с экрана (её слой прозрачный): ток не рисуем
+  try { токВключён = localStorage.getItem('фабрика-ток') !== 'нет'; } catch {}
+  тумблер.setAttribute('aria-checked', String(токВключён));
+  тумблер.addEventListener('click', () => {
+    токВключён = !токВключён;
+    тумблер.setAttribute('aria-checked', String(токВключён));
+    try { localStorage.setItem('фабрика-ток', токВключён ? 'да' : 'нет'); } catch {}
+    paint();
+  });
+  function animateEdges(current, active, route) {
+    cancelAnimationFrame(кадр); кадр = 0; подТоком = [];
+    кисть.setTransform(1, 0, 0, 1, 0, 0); кисть.clearRect(0, 0, холст.width, холст.height);
+    if (!токВключён || спит || reduced.matches || document.hidden) return;
+    const chosen = view.kind === 'route' ? [...route] : active.size ? [...active] : view.kind === 'all' ? edges : [];
+    for (const edge of chosen) {
+      if (!edge?.length || (edge.link && edge.link.статус !== 'работает')) continue;
+      const seed = [...(edge.from + edge.to)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) / 997;
+      const часто = edge.доля == null ? edge.link?.активность : edge.доля >= 10 ? 'часто' : edge.доля >= 4 ? 'средне' : 'редко';
+      const [speed, gap] = edge === current ? [190, 52] : ХОД[часто] || ХОД.редко, обратно = edge.back?.статус === 'работает';
+      const шаг = edge === current ? view.route.шаги[view.step] : null, стороны = шаг ? [шаг.от !== edge.from] : обратно ? [false, true] : [false];
+      for (const назад of стороны) подТоком.push({edge, назад, speed: speed * (.85 + seed * .3), gap: gap * (.85 + seed * .3) * стороны.length, phase: seed * 400 + (назад ? 37 : 0), size: edge === current ? 22 : 13, glow: искра(edge.group.style.getPropertyValue('--wire'))});
+    }
+    if (подТоком.length) кадр = requestAnimationFrame(ток);
+  }
+  function paint() {
+    const active = new Set(), past = new Set(), wanted = new Set(), visible = new Set();
+    let current, receiver, sender;
+    const neighbors = new Set();
+    const stalled = new Set(view.kind === 'scenario' ? view.scenario.стоит : []);
+    if (view.kind === 'route') {
+      view.route.шаги.forEach((step, i) => {
+        const edge = edgeByPair.get(pair(step.от, step.к));
+        wanted.add(edge); visible.add(step.от); visible.add(step.к);
+        if (i < view.step) past.add(edge);
+        if (i === view.step) { current = edge; receiver = step.к; sender = step.от; }
+      });
+      // Клод шлёт сигнал каждому, кто занят в этой задаче.
+      for (const edge of edges) if (edge.доля != null && visible.has(edge.from) && visible.has(edge.to)) wanted.add(edge);
+    } else if (view.kind === 'person' || view.kind === 'department') {
+      const subjects = view.kind === 'person' ? [view.id] : departments.get(view.id).team.map(p => p.id);
+      for (const id of subjects) visible.add(id);
+      for (const edge of edges) if (visible.has(edge.from) || visible.has(edge.to)) active.add(edge);
+      // у отдела и у агента видно, с кем он связан: агенты на другом конце проводов — вполсилы
+      for (const edge of active) for (const end of [edge.from, edge.to]) if (!visible.has(end)) neighbors.add(end);
+    }
+    for (const edge of edges) {
+      const style = view.kind === 'route' ? (edge === current ? 'current' : past.has(edge) ? 'past' : wanted.has(edge) ? 'future' : 'faint')
+        : ['person', 'department'].includes(view.kind) ? (active.has(edge) ? 'lit' : 'faint')
+        : stalled.has(edge.from) || stalled.has(edge.to) ? 'faint' : '';
+      for (const cls of ['current', 'past', 'future', 'faint', 'lit']) edge.group.classList.toggle(cls, cls === style);
+    }
+    if (current) current.group.parentElement.append(current.group);
+    for (const [id, button] of cards) {
+      const selected = view.kind === 'person' && view.id === id;
+      button.setAttribute('aria-expanded', String(selected));
+      button.classList.toggle('selected', selected || (view.kind === 'department' && visible.has(id)));
+      button.classList.toggle('dim', visible.size > 0 && !visible.has(id) && !neighbors.has(id));
+      button.classList.toggle('on-step', view.kind === 'route' && (id === sender || id === receiver));
+      button.classList.toggle('neighbor', neighbors.has(id));
+      button.classList.toggle('recipient', id === receiver);
+      button.classList.toggle('stalled', stalled.has(id));
+      stallTags.get(id).hidden = !stalled.has(id);
+    }
+    const step = view.kind === 'route' ? view.route.шаги[view.step] : null;
+    const parts = new Map((view.kind === 'route' && view.route.цена?.части || []).map(part => [part.узел, part.доля]));
+    for (const [id, button] of cards) {
+      let way = '';
+      if (step) way = id === step.от ? 'откуда' : id === step.к ? 'куда' : '';
+      else if (view.kind === 'person' && id !== view.id) {
+        const from = links.some(l => l.от === id && l.к === view.id), to = links.some(l => l.от === view.id && l.к === id);
+        way = from && to ? 'откуда и куда' : from ? 'откуда' : to ? 'куда' : '';
+        const own = edgeByPair.get(pair(view.id, id)) ?? edgeByPair.get(pair(id, view.id));
+        if (own?.доля != null) way = people.get(id).работа?.код || people.get(view.id).работа?.код ? 'собирает данные' : own.доля ? 'работа ' + percent(own.доля) : 'работа до 1%';
+      }
+      if (way) button.dataset.way = way; else delete button.dataset.way;
+      if (parts.has(id)) button.dataset.cost = '≈ ' + parts.get(id) + (narrow.matches ? '%' : '% недели'); else delete button.dataset.cost;
+    }
+    for (const dept of departments.values()) {
+      dept.toggle.setAttribute('aria-pressed', String(view.kind === 'department' && view.id === dept.dept.id));
+      dept.heading.classList.toggle('muted-heading', dept.team.every(p => (visible.size && !visible.has(p.id)) || stalled.has(p.id)));
+    }
+    for (const {button, issue} of issueBadges) {
+      button.hidden = view.kind !== 'issues';
+      button.setAttribute('aria-pressed', String(view.issue === issue));
+    }
+    animateEdges(current, active, wanted);
+  }
+  function updateStrip() {
+    const isRoute = view.kind === 'route';
+    let status = '', message = '', result = '', counter = '';
+    const name = id => people.get(id)?.имя ?? id;
+    const uniq = list => [...new Set(list)];
+    const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
+    const head = document.querySelector('.strip-head'), progress = document.querySelector('.progress'), hop = document.querySelector('.hop');
+    head.style.removeProperty('--accent'); progress.replaceChildren(); hop.replaceChildren();
+    const chip = id => {
+      const c = el('span', 'hop-chip', name(id)), accent = cards.get(id)?.style.getPropertyValue('--accent');
+      if (accent) c.style.setProperty('--accent', accent);
+      return c;
+    };
+    if (isRoute) {
+      const steps = view.route.шаги, last = view.step === steps.length - 1, step = steps[view.step];
+      status = view.route.имя;
+      counter = 'шаг ' + (view.step + 1) + ' из ' + steps.length;
+      message = step.текст;
+      if (last) result = 'Итог: ' + view.route.итог;
+      const index = data.отделы.findIndex(d => d.id === view.route.отдел);
+      if (index >= 0) { colors(head, index); colors(progress, index); }
+      steps.forEach((s, i) => progress.append(el('i', i < view.step ? 'done' : i === view.step ? 'now' : '')));
+      hop.append(chip(step.от), el('span', 'arrow', '→'), chip(step.к));
+      back.disabled = view.step === 0; next.disabled = last; play.disabled = last;
+      const following = data.маршруты[data.маршруты.indexOf(view.route) + 1];
+      next.hidden = play.hidden = last && Boolean(following);
+      nextRoute.hidden = !(last && following);
+      if (following) nextRoute.lastChild.textContent = 'Дальше: ' + following.имя;
+      play.setAttribute('aria-pressed', String(Boolean(autoplay)));
+      play.replaceChildren(icon(autoplay ? 'stop' : 'play'), autoplay ? 'Стоп' : 'Автопоказ');
+    } else if (view.kind === 'issues') {
+      status = view.issue ? 'Проблема ' + (issues.indexOf(view.issue) + 1) + '. ' + view.issue.имя : 'Проблемы: ' + issues.length;
+      message = view.issue?.текст ?? 'Нажми на красный номер у сотрудника, чтобы узнать, в чём проблема.';
+    } else if (view.kind === 'scenario') {
+      status = view.scenario.имя;
+      message = view.scenario.текст;
+    } else if (view.kind === 'person') {
+      const p = people.get(view.id);
+      status = p.имя; counter = p.модель ?? '';
+      const from = uniq(links.filter(l => l.к === view.id).map(l => name(l.от))), to = uniq(links.filter(l => l.от === view.id).map(l => name(l.к)));
+      message = [from.length ? 'Получает от: ' + from.join(', ') + '.' : '', to.length ? 'Отдаёт: ' + to.join(', ') + '.' : ''].filter(Boolean).join(' ');
+      if (p.работа) message += ' Лимит: ' + лимитом(p.работа) + '. Сделано: ' + сделано(p.работа) + '.';
+      const роли = edges.filter(e => e.from === view.id && e.доля != null).sort((a, b) => b.доля - a.доля);
+      if (роли.length) message = 'Работает за ' + слово(роли.length, 'агента', 'агентов', 'агентов') + '. Больше всего: ' + роли.slice(0, 4).map(e => name(e.to) + ' ' + percent(e.доля)).join(', ') + '. Доля каждого — на его табличке.';
+      const card = cards.get(view.id)?.style.getPropertyValue('--accent'); if (card) head.style.setProperty('--accent', card);
+      const go = ссылка(p); if (go) hop.append(go);
+      if (view.hidePanel) hop.append(control('Подробно', openPanel));
+    } else if (view.kind === 'department') {
+      const d = departments.get(view.id), ids = new Set(d.team.map(p => p.id));
+      status = d.dept.имя; counter = d.team.length + ' ' + plural(d.team.length, 'агент', 'агента', 'агентов');
+      const around = uniq(links.filter(l => ids.has(l.от) !== ids.has(l.к)).map(l => name(ids.has(l.от) ? l.к : l.от)));
+      message = 'Связан с: ' + around.join(', ') + '.';
+      colors(head, d.index);
+    } else {
+      status = 'Фабрика ИИ';
+      counter = data.сотрудники.length + ' агентов · ' + data.отделы.length + ' цеха';
+      const count = {};
+      for (const p of data.сотрудники) count[p.готовность] = (count[p.готовность] ?? 0) + 1;
+      const order = ['работает', 'проба', 'каркас', 'нет инструкции'];
+      for (const label of [...order, ...Object.keys(count).filter(k => !order.includes(k))]) if (count[label]) hop.append(el('span', 'tag', label + ' — ' + count[label]));
+      message = public_ ? 'Выберите сценарий — карта покажет путь по шагам. Или нажмите на цех или агента.' : 'Выбери сценарий — карта покажет путь по шагам. Или нажми на цех или агента.';
+    }
+    document.querySelector('.status').textContent = status;
+    document.querySelector('.counter').textContent = counter;
+    document.querySelector('.strip-text').textContent = message;
+    document.querySelector('.outcome').textContent = result;
+    progress.hidden = !isRoute; hop.hidden = !hop.childElementCount;
+    stepsBar.hidden = !isRoute;
+    // цена сценария — в верхней строке, подробности во всплывающей подсказке: панель остаётся низкой
+    const costBox = document.querySelector('.cost'), price = isRoute && view.route.цена, counterBox = document.querySelector('.counter');
+    costBox.hidden = true;
+    counterBox.removeAttribute('title');
+    if (price) {
+      const cost = el('b', 'price', ' · ≈ ' + price.итого + '% недели');
+      const parts = price.части.map(part => part.имя.toLowerCase() + ' ' + part.доля + '%');
+      counterBox.title = '≈ ' + price.итого + '% недельного лимита ' + (public_ ? 'подписки Claude' : 'Клода') + ': ' + [...parts, price.токены, 'примерно'].filter(Boolean).join(' · ');
+      counterBox.append(cost);
+    }
+  }
+  // ---- размер и масштаб карты
+  // на компьютере по краям карты запас под столбик значков, чтобы он не закрывал карточки
+  const gutter = () => 0;
+  const fit = () => Math.min(1.6, (pan.clientWidth - gutter()) / field.offsetWidth);
+  const least = () => Math.min(fit(), pan.clientHeight / field.offsetHeight);
+  // на компьютере карта открывается целиком — видно весь масштаб цеха; на телефоне — по ширине
+  const home = () => narrow.matches ? fit() : least();
+  function applyScale() {
+    const w = field.offsetWidth * scale, h = field.offsetHeight * scale;
+    const left = Math.max(0, (pan.clientWidth - w) / 2), top = Math.max(0, (pan.clientHeight - h) / 2);
+    field.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')';
+    board.style.width = Math.max(w, pan.clientWidth) + 'px';
+    board.style.height = Math.max(h, pan.clientHeight) + 'px';
+    pan.classList.toggle('loose', w > pan.clientWidth + 1 || h > pan.clientHeight + 1);
+    minus.disabled = scale <= least() + .01;
+    plus.disabled = scale >= 2.99;
+  }
+  function layout() {
+    for (const {element} of stations) {
+      const [left, top, width, height] = МЕСТА[element.dataset.dept ? '#' + element.dataset.dept : element.querySelector('.node').dataset.person];
+      Object.assign(element.style, {left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px'});
+    }
+    scale = zoomed ? clamp(scale, least(), 3) : home();
+    applyScale();
+  }
+  // Точка под пальцами остаётся на месте.
+  function zoomTo(value, x = pan.clientWidth / 2, y = pan.clientHeight / 2) {
+    const next = clamp(value, least(), 3);
+    const inset = factor => Math.max(0, (pan.clientWidth - field.offsetWidth * factor) / 2);
+    const px = (pan.scrollLeft + x - inset(scale)) / scale, py = (pan.scrollTop + y) / scale;
+    zoomed = Math.abs(next - home()) > .01;
+    scale = next;
+    applyScale();
+    pan.scrollLeft = px * scale + inset(scale) - x;
+    pan.scrollTop = py * scale - y;
+  }
+  const minus = control('', () => zoomTo(scale / 1.35), 'minus'), plus = control('', () => zoomTo(scale * 1.35), 'plus');
+  const whole = control('', () => setBig(!document.body.classList.contains('big')), 'expand');
+  function setBig(on) {
+    document.body.classList.toggle('big', on);
+    whole.replaceChildren(icon(on ? 'shrink' : 'expand'));
+    whole.title = on ? 'Свернуть' : 'На весь экран';
+    whole.setAttribute('aria-label', whole.title);
+    zoomed = false;
+    layout();
+  }
+  for (const [button, name] of [[minus, 'Уменьшить'], [plus, 'Увеличить'], [whole, 'На весь экран']]) {
+    button.title = name;
+    button.setAttribute('aria-label', name);
+  }
+  document.querySelector('.zoom').append(minus, plus, whole);
+  let pinch = null;
+  const spread = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  pan.addEventListener('touchstart', event => {
+    if (event.touches.length === 2) { pinch = {gap: spread(event.touches), scale}; event.preventDefault(); }
+  }, {passive: false});
+  pan.addEventListener('touchmove', event => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault();
+    const [a, b] = event.touches, box = pan.getBoundingClientRect();
+    zoomTo(pinch.scale * spread(event.touches) / pinch.gap, (a.clientX + b.clientX) / 2 - box.left, (a.clientY + b.clientY) / 2 - box.top);
+  }, {passive: false});
+  for (const kind of ['touchend', 'touchcancel']) pan.addEventListener(kind, event => { if (event.touches.length < 2) pinch = null; });
+  for (const kind of ['gesturestart', 'gesturechange']) pan.addEventListener(kind, event => event.preventDefault());
+  pan.addEventListener('wheel', event => {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const box = pan.getBoundingClientRect();
+    zoomTo(scale * Math.exp(-event.deltaY * .01), event.clientX - box.left, event.clientY - box.top);
+  }, {passive: false});
+  for (const link of document.querySelectorAll('.jump')) link.addEventListener('click', event => {
+    event.preventDefault();
+    document.querySelector(link.getAttribute('href')).scrollIntoView({behavior: reduced.matches ? 'auto' : 'smooth'});
+  });
+  let drag = null, dragged = false;
+  pan.addEventListener('pointerdown', event => {
+    dragged = false;
+    if (event.pointerType !== 'mouse' || event.button || event.target.closest('button') || !pan.classList.contains('loose')) return;
+    drag = {x: event.clientX, y: event.clientY, left: pan.scrollLeft, top: pan.scrollTop};
+  });
+  addEventListener('pointermove', event => {
+    if (!drag || (!dragged && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4)) return;
+    dragged = true;
+    pan.classList.add('held');
+    pan.scrollLeft = drag.left + drag.x - event.clientX;
+    pan.scrollTop = drag.top + drag.y - event.clientY;
+  });
+  addEventListener('pointerup', () => { drag = null; pan.classList.remove('held'); });
+  function follow() {
+    if (!pan.classList.contains('loose') && !(narrow.matches && view.kind === 'person')) return;
+    const step = view.kind === 'route' ? view.route.шаги[view.step] : null;
+    if (!step && view.kind !== 'person') return;
+    const ids = step ? [step.от, step.к] : [view.id];
+    const origin = board.getBoundingClientRect();
+    const boxes = ids.map(id => cards.get(id).getBoundingClientRect()).map(r => ({l: r.left - origin.left, r: r.right - origin.left, t: r.top - origin.top, b: r.bottom - origin.top}));
+    const last = boxes[boxes.length - 1];
+    const span = (from, to, size) => {
+      const lo = Math.min(...boxes.map(b => b[from])), hi = Math.max(...boxes.map(b => b[to]));
+      return hi - lo <= size - 20 ? (lo + hi) / 2 : (last[from] + last[to]) / 2;
+    };
+    const lift = narrow.matches && view.kind === 'person' ? (panel.offsetHeight + 10) / 2 : 0;
+    pan.scrollTo({left: span('l', 'r', pan.clientWidth) - pan.clientWidth / 2, top: span('t', 'b', pan.clientHeight) - pan.clientHeight / 2 + lift,
+      behavior: reduced.matches ? 'auto' : 'smooth'});
+  }
+  function stopPlay() { clearInterval(autoplay); autoplay = 0; }
+  function change(nextView) {
+    stopPlay();
+    view = nextView;
+    allButton.setAttribute('aria-pressed', String(view.kind === 'all'));
+    for (const [route, button] of routeButtons) button.setAttribute('aria-pressed', String(route === view.route));
+    issueButton?.setAttribute('aria-pressed', String(view.kind === 'issues'));
+    if (scenarioMenu) {
+      scenarioMenu.value = view.kind === 'scenario' ? String(scenarios.indexOf(view.scenario)) : '';
+      scenarioMenu.classList.toggle('chosen', view.kind === 'scenario');
+    }
+    showPanel();
+    updateStrip();
+    paint();
+    follow();
+  }
+  function advance(delta) {
+    if (view.kind !== 'route') return;
+    const last = view.route.шаги.length - 1;
+    view.step = clamp(view.step + delta, 0, last);
+    if (view.step === last) stopPlay();
+    updateStrip();
+    paint();
+    follow();
+  }
+  function togglePlay() {
+    if (autoplay) stopPlay();
+    else autoplay = setInterval(() => advance(1), 4000);
+    updateStrip();
+  }
+  document.addEventListener('click', event => {
+    const legendBox = document.querySelector('.legend-box');
+    if (!event.target.closest('.legend-box')) legendBox.open = false;
+    if (!dragged && ['person', 'department'].includes(view.kind) && event.target.closest('.pan') && !event.target.closest('button')) change({kind: 'all'});
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.querySelector('.legend-box').open) { document.querySelector('.legend-box').open = false; return; }
+    if (event.key === 'Escape' && view.kind === 'department') { change({kind: 'all'}); return; }
+    if (event.key === 'Escape' && view.kind === 'person') { closePanel(); return; }
+    if (event.key === 'Escape') { setBig(false); return; }
+    if (view.kind !== 'route' || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('select')) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault(); advance(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  reduced.addEventListener('change', paint);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlay(); updateStrip(); paint(); });
+  let frame;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => { layout(); draw(); });
+  });
+  for (const item of [pan, field, ...cards.values(), ...field.querySelectorAll('.dept-heading')]) observer.observe(item);
+  layout();
+  draw();
+  change({kind: 'all'});
+  // Ручка для фильма (маяк/index.html): фильм сам ставит «маршрут, шаг» по прокрутке. Только в копии для фильма.
+  window.СХЕМА = {
+    маршруты: data.маршруты,
+    пауза(да) { if (спит !== да) { спит = да; paint(); } },
+    обзор() { if (view.kind !== 'all') change({kind: 'all'}); if (zoomed) { zoomed = false; layout(); } },
+    // телефон: карта целиком нечитаема — подъезжаем к двум карточкам текущего шага (масштаб абсолютный)
+    приблизить(цель) {
+      if (!narrow.matches) return;
+      цель = clamp(цель, least(), 3);
+      if (Math.abs(scale - цель) > .01) zoomTo(цель);
+      follow();
+    },
+    ставить(i, шаг) {
+      const route = data.маршруты[i]; if (!route) return;
+      шаг = clamp(шаг, 0, route.шаги.length - 1);
+      if (view.kind === 'route' && view.route === route) { if (view.step !== шаг) { view.step = шаг; updateStrip(); paint(); follow(); } }
+      else change({kind: 'route', route, step: шаг});
+    },
+  };
+})();
+</script>
+</body>
+</html>

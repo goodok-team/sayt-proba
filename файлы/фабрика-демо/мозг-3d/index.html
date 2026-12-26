@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мозг фабрики</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05070d;color:#eef2fa;font:15px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}button:focus-visible{outline:2px solid #9fc0ff;outline-offset:3px;border-radius:8px}[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.тянут{cursor:grabbing}canvas.можно{cursor:pointer}
+#линии{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#слой{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.цех{position:absolute;left:0;top:0;white-space:nowrap;text-align:left;pointer-events:auto;transition:opacity .25s}.цех.справа{text-align:right}
+.цех b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em}.цех span{font-size:13px;color:#a3aec2}.цех:hover span{color:#fff}
+.ии{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .25s}
+.ии button{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;background:#070a13;border:2px solid var(--ц);box-shadow:0 0 22px -2px var(--ц),0 0 0 4px #070a1399;pointer-events:auto;display:grid;place-items:center;transition:scale .2s}
+.ии button:hover,.ии.выбран button{scale:1.15}.ии svg{width:22px;height:22px;fill:#fff}
+.имя{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:600;padding:3px 8px;border-radius:7px;background:#070a13d9;pointer-events:none}
+.имя.гл{background:#fff;color:#0a0e18}
+header{position:fixed;left:24px;right:24px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header>*{pointer-events:auto}
+h1{margin:0;font-size:20px;letter-spacing:-.01em}header p{margin:2px 0 0;font-size:13px;color:#a3aec2}
+.виды,.сцен{display:flex;gap:4px;background:#0f1422d9;border:1px solid #263048;border-radius:12px;padding:4px}
+.виды button,.сцен button{color:#b9c3d6;font-size:14px;padding:7px 12px;border-radius:8px;white-space:nowrap}.виды button[aria-pressed=true],.сцен button[aria-pressed=true]{background:#26314b;color:#fff}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 16px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}footer>*{pointer-events:auto}
+.шаг{display:flex;align-items:center;gap:14px;width:min(760px,100%);min-height:62px}.шаг div{flex:1;min-width:0}.шаг small{color:#a3aec2;font-size:13px}.шаг p{margin:1px 0 0;font-size:16px;line-height:1.35;text-wrap:pretty}
+.шаг nav{display:flex;gap:6px}.шаг nav button{width:38px;height:38px;border-radius:50%;border:1px solid #2d3954;background:#0f1422d9;display:grid;place-items:center}.шаг nav svg{width:16px;height:16px;fill:#dfe6f4}
+.открыто .шаг,.открыто #ключ{visibility:hidden}footer::before{content:'';position:absolute;inset:-20px 0 0;background:linear-gradient(transparent,#05070dcc 45%);z-index:-1;pointer-events:none}
+.чипы{display:none}.автор{font-size:11.5px;color:#7f8aa0;text-align:center}.автор a{color:inherit}
+#карта{position:fixed;right:24px;top:76px;width:330px;max-height:calc(100% - 250px);overflow:auto;background:#0c111ef2;border:1px solid #2a3550;border-radius:16px;padding:18px 18px 20px}
+#карта h2{margin:0 34px 2px 0;font-size:20px;line-height:1.2}#карта .мета{color:#a3aec2;font-size:13px;margin:0 30px 10px 0}#карта dt{font-size:13px;color:#8f9bb2;margin-top:11px}#карта dd{margin:1px 0 0}#карта dl{margin:0}
+#карта .закр{position:absolute;right:12px;top:12px;width:32px;height:32px;font-size:22px;line-height:1;color:#a3aec2}
+.кн{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.кн button{font-size:13.5px;padding:5px 10px;border-radius:8px;background:#1b2438}.кн button:hover{background:#2c3a59}
+#ключ{display:flex;flex-direction:column;gap:3px;margin-top:12px;font-size:13px;color:#a3aec2}#ключ i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:-1px}#ключ i.к{border-radius:2px}#ключ i.п{background:none;border:2px solid #aeb8cc}
+#ждём{position:fixed;inset:0;display:grid;place-items:center;color:#a3aec2}
+@media(max-width:820px){
+ header{left:14px;right:14px;top:max(12px,env(safe-area-inset-top))}.виды{padding:3px}.виды button{padding:6px 9px;font-size:13px}.виды button.шир{display:none}h1{font-size:17px}header p{display:none}
+ .цех,#линии,#ключ{display:none}.чипы{display:flex}.чипы,.сцен{max-width:100%;overflow-x:auto;scrollbar-width:none}.чипы{gap:6px}.чипы button{flex:none;font-size:14px;padding:7px 11px;border-radius:9px;background:#0f1422d9;border:1px solid #263048}.чипы i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+ .сцен button{flex:none}.шаг{min-height:86px;gap:10px}.шаг p{font-size:15px}.шаг nav button{width:40px;height:40px}.шаг nav .наз{display:none}
+ .ии button{left:-17px;top:-17px;width:34px;height:34px}.ии svg{width:18px;height:18px}.имя{font-size:12px;padding:2px 6px}
+ #карта{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:46%;z-index:3;background:#0c111e}
+ .открыто footer{visibility:hidden}.шаг small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
+<body><canvas id="холст" aria-label="Трёхмерный мозг: шесть цехов фабрики — доли мозга, агенты — нейроны"></canvas><svg id="линии" aria-hidden="true"></svg><div id="слой"></div>
+<div id="ждём">Загружаю мозг…</div>
+<header><div><h1>Мозг фабрики</h1><p id="счёт"></p><div id="ключ"><span><i></i>агент на нейросети</span><span><i class="к"></i>программа без ИИ</span><span><i class="п"></i>ждёт задачи</span></div></div><div class="виды" id="виды" role="group" aria-label="Ракурс"></div></header>
+<aside id="карта" hidden aria-live="polite"></aside>
+<footer>
+ <div class="чипы" id="чипы"></div>
+ <div class="шаг"><div><small id="пШаг">Мозг просыпается</small><p id="пТекст">Нажмите на долю, чтобы открыть цех, или на огонёк, чтобы узнать агента.</p></div>
+ <nav><button class="наз" id="кНаз" aria-label="Шаг назад"><svg viewBox="0 0 16 16"><path d="M12 2v12L4 8z"/></svg></button><button id="кПау" aria-label="Пауза"></button><button id="кВпе" aria-label="Шаг вперёд"><svg viewBox="0 0 16 16"><path d="M4 2v12l8-6z"/></svg></button></nav></div>
+ <div class="сцен" id="сцен" role="group" aria-label="Сценарии"></div>
+ <div class="автор"><span id="пометка"></span> Модель мозга: <a href="https://brainder.org/research/brain-for-blender/">Brain for Blender</a>, Anderson Winkler, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ru">CC BY-SA 3.0</a>, упрощена и раскрашена</div>
+</footer>
+<script src="данные.js"></script>
+<script type="module">
+import * as T from 'three'; import {OrbitControls} from './lib/OrbitControls.js';
+const Ф=window.ФАБРИКА, Д=Ф.д, эл=и=>document.getElementById(и), тихо=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const экран=с=>String(с??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Цех → доля. Порядок в полушарии: лоб, темя, затылок
+const ДОЛИ={левое:[['vezti','#1fd0bd'],['prodazhi','#ff9440'],['poryadok','#3f9dff']],правое:[['kartochka','#ff5b93'],['kontent','#8d74ff'],['otzyvy','#ffc93c']]}, ИМЯ_ДОЛИ=['лобная доля','теменная доля','затылочная доля'];
+// Нейросети — в частях мозга без цеха; место выбрано по тому, за что эта часть отвечает
+const МЕСТО={прораб:'мост между полушариями: через него идёт вся работа',клод2:'левая височная доля: речь и язык',gemini:'правая височная доля: звуки и образы',codex:'мозжечок слева: точные движения',codex2:'мозжечок справа: точные движения'};
+const ЦВЕТ_ИИ={прораб:'#ff8a3d',клод2:'#ffb07a',gemini:'#5f97ff',codex:'#2fc79b',codex2:'#7fe0bd'}, ЗНАК={прораб:'клод',клод2:'клод',codex:'codex',codex2:'codex',gemini:'gemini'};
+const ТОН={левое:'#a98a80',правое:'#6181c4','мозжечок-л':'#4c9c84','мозжечок-п':'#79b5a1',ствол:'#a98a80'};
+
+const холст=эл('холст'), р=new T.WebGLRenderer({canvas:холст,antialias:false,powerPreference:'high-performance'}); р.setPixelRatio(Math.min(devicePixelRatio,2)); р.autoClear=false;
+const сцена=new T.Scene(), кам=new T.PerspectiveCamera(28,1,10,3000), мозг=new T.Group(); сцена.add(мозг); const ЦЕНТР=new T.Vector3(0,2,17); мозг.position.copy(ЦЕНТР).negate();
+const упр=new OrbitControls(кам,холст); упр.enableDamping=true; упр.enablePan=false; упр.rotateSpeed=.7; упр.zoomSpeed=.6;
+const встроен=self!==top; if(встроен){ упр.enableZoom=false; холст.style.touchAction='pan-y'; } let наВиду=!встроен; if(встроен) new IntersectionObserver(e=>{ наВиду=e[0].isIntersecting; },{threshold:.05}).observe(document.documentElement);
+// Видеокарта не понимает кириллицу в именах: переводим каждую русскую букву в код
+const лат=с=>с.replace(/[а-яё]/gi,б=>'r'+б.charCodeAt(0).toString(16));
+const шейдер=о=>{ const u={...о.uniforms}; for(const к in о.uniforms) u[лат(к)]=о.uniforms[к]; return new T.ShaderMaterial({...о,uniforms:u,vertexShader:лат(о.vertexShader),fragmentShader:лат(о.fragmentShader)}); };
+const ВЕРШ=`attribute vec4 долиА; attribute vec4 нормА; varying vec3 вН,вП,вМ; varying vec4 вД; varying float вС;
+void main(){ вН=normalize(normalMatrix*нормА.xyz); вС=нормА.w; вД=долиА; vec4 p=modelViewMatrix*vec4(position,1.); вП=p.xyz; вМ=position; gl_Position=projectionMatrix*p; }`
+const ФРАГ=`precision highp float; varying vec3 вН,вП,вМ; varying vec4 вД; varying float вС;
+uniform vec3 ц0,ц1,ц2,ц3; uniform float время,вид; uniform vec4 яркость; uniform mat3 normalMatrix;
+void main(){
+  vec3 н=normalize(вН), в=normalize(-вП);
+  float свет=smoothstep(.20,.93,вС); свет*=свет*.6+.4;
+  // мозжечок: в модели он гладкий, тонкие листки рисуем рельефом
+  if(вид>.5&&вид<1.5){ float ф=(вМ.y*1.0+вМ.z*.32-abs(вМ.x)*.10+sin(вМ.x*.16)*.9+sin(вМ.x*.05+вМ.y*.3)*.5)*3.0; float скл=cos(ф); н=normalize(н+normalMatrix*vec3(0.,1.,.32)*скл*.42); свет*=.45+.55*smoothstep(-1.,.35,sin(ф)); }
+  // чёткая граница долей: побеждает самый сильный вес, рядом с границей — светящийся шов
+  vec4 д=вД; float s=max(.001,d_sum(д)); д/=s;
+  float м1=max(max(д.x,д.y),max(д.z,д.w)); vec4 к=smoothstep(м1-.10,м1+.001,д); к/=к.x+к.y+к.z+к.w;
+  vec3 цв=вид>.5?ц3:(ц0*к.x+ц1*к.y+ц2*к.z+ц3*к.w); if(вид<.5&&s<.3) цв=mix(ц3,цв,s/.3);
+  float шов=вид>.5?0.:smoothstep(.72,.5,м1);
+  vec3 л1=normalize(vec3(-.45,.75,.55)), л2=normalize(vec3(.8,.1,.25));
+  float ключ=max(0.,dot(н,л1)), доп=max(0.,dot(н,л2));
+  float край=pow(1.-max(0.,dot(н,в)),2.6);
+  float блик=pow(max(0.,dot(н,normalize(л1+в))),14.)*.075;
+  vec3 тень=цв*цв*.045+vec3(.003,.004,.011);
+  vec3 о=mix(тень,цв*(.045+.54*ключ+.09*доп),свет);
+  о+=блик*свет*mix(vec3(1.),цв,.35);
+  о+=цв*край*(.22+.78*свет)*1.35;                               // светящийся край каждой извилины
+  float волна=sin(вМ.z*.055+вМ.y*.02-время*.8); о+=цв*pow(max(0.,волна),10.)*.20*свет; // медленная волна ото лба к затылку
+  if(вид<.5) о*=mix(.62,1.,smoothstep(3.,13.,abs(вМ.x)));      // под центральным узлом темнее, чтобы он читался
+  о*=1.-шов*.62; о*=вид>.5?яркость.w:dot(к,яркость);
+  gl_FragColor=vec4(о,1.); }`.replace('void main(){','float d_sum(vec4 a){return a.x+a.y+a.z+a.w;}\nvoid main(){');
+const время={value:0}, ц=x=>new T.Color(x);
+const материал=(цв,вид)=>шейдер({vertexShader:ВЕРШ,fragmentShader:ФРАГ,uniforms:{ц0:{value:ц(цв[0])},ц1:{value:ц(цв[1])},ц2:{value:ц(цв[2])},ц3:{value:ц(цв[3])},время,вид:{value:вид},яркость:{value:new T.Vector4(1,1,1,1)}}});
+
+// ---- загрузка модели
+const части={}, узлы={}, цеха=[];
+async function загрузить(){
+  const о=await fetch('модель.bin'); if(!о.ok) throw Error('модель.bin — ответ '+о.status); const б=await о.arrayBuffer(), дл=new DataView(б).getUint32(0,true), опись=JSON.parse(new TextDecoder().decode(new Uint8Array(б,4,дл))), о0=4+дл;
+  for(const ч of опись){ const г=new T.BufferGeometry(), сырые=new Int16Array(б,о0+ч.п,ч.точек*4), п=new Float32Array(ч.точек*3); for(let i=0;i<ч.точек;i++) for(let o=0;o<3;o++) п[i*3+o]=сырые[i*4+o]/100;
+    const н=new Int8Array(б,о0+ч.н,ч.точек*4), д=new Uint8Array(б,о0+ч.д,ч.точек*4);
+    г.setAttribute('position',new T.BufferAttribute(п,3)); г.setAttribute(лат('нормА'),new T.BufferAttribute(н,4,true)); г.setAttribute(лат('долиА'),new T.BufferAttribute(д,4,true)); г.setIndex(new T.BufferAttribute(new Uint32Array(б,о0+ч.г,ч.индексов),1));
+    const дд=ДОЛИ[ч.имя], т=ТОН[ч.имя], м=материал(дд?[...дд.map(x=>x[1]),т]:[т,т,т,т],дд?0:ч.имя==='ствол'?2:1), с=new T.Mesh(г,м); с.userData={имя:ч.имя,д}; мозг.add(с); части[ч.имя]={с,м,п,н,д,n:ч.точек}; }
+}
+// ---- расстановка: агенты сидят на гребнях, видных с обычного ракурса, не ближе 5 мм к чужой доле и подальше друг от друга
+const обзор=new T.Vector3(0,Math.sin(Math.PI/3),Math.cos(Math.PI/3)), вверх=new T.Vector3(0,Math.cos(Math.PI/3),-Math.sin(Math.PI/3));
+function расставить(){
+  // что видно камере с обычного ракурса: сетка с шагом 1,2 мм, в клетке — ближайшая к камере точка коры
+  const сетка=new Map(), D=480, проект=(x,y,z)=>{ x-=ЦЕНТР.x;y-=ЦЕНТР.y;z-=ЦЕНТР.z; const г=y*обзор.y+z*обзор.z,q=D/(D-г); return [x*q,(y*вверх.y+z*вверх.z)*q,г]; };
+  for(const ч of Object.values(части)) for(let i=0;i<ч.n;i++){ const [a,b,г]=проект(ч.п[i*3],ч.п[i*3+1],ч.п[i*3+2]), к=Math.round(a/1.2)*1000+Math.round(b/1.2); if(!(сетка.get(к)>г)) сетка.set(к,г); }
+  const заслонён=(x,y,z)=>{ const [a,b,г]=проект(x,y,z), A=Math.round(a/1.2),B=Math.round(b/1.2); for(let da=-2;da<=2;da++) for(let db=-2;db<=2;db++) if(сетка.get((A+da)*1000+B+db)>г+3.2) return true; return false; };
+  for(const имя of ['левое','правое']) ДОЛИ[имя].forEach(([id,цвет],k)=>{ const ч=части[имя], кв=Ф.кварталы.find(x=>x.id===id), чужие=[], канд=[];
+    for(let i=0;i<ч.n;i++){ const x=ч.п[i*3],y=ч.п[i*3+1],z=ч.п[i*3+2], в=ч.д[i*4+k], c=(ч.н[i*4]*0+ч.н[i*4+1]*обзор.y+ч.н[i*4+2]*обзор.z)/127, [а,б]=проект(x,y,z); if(в<90){ if(i%3===0) чужие.push(x,y,z); } else if(в>240&&ч.н[i*4+3]>93&&c>(k===2?.42:.56)&&Math.abs(x)>9&&!заслонён(x,y,z)) канд.push({x,y,z,а,б,i}); }
+    let хор=канд.filter(q=>{ for(let j=0;j<чужие.length;j+=3){ const dx=чужие[j]-q.x,dy=чужие[j+1]-q.y,dz=чужие[j+2]-q.z; if(dx*dx+dy*dy+dz*dz<25) return false; } return true; }); if(хор.length<кв.агенты.length) хор=канд;
+    const S=хор.reduce((s,q)=>[s[0]+q.а/хор.length,s[1]+q.б/хор.length],[0,0]); const взяты=[]; let тек=хор.reduce((л,q)=>Math.hypot(q.а-S[0],q.б-S[1])>Math.hypot(л.а-S[0],л.б-S[1])?q:л); хор.forEach(q=>q.р=1e9);
+    for(let n=0;n<кв.агенты.length;n++){ взяты.push(тек); for(const q of хор) q.р=Math.min(q.р,Math.hypot(q.а-тек.а,q.б-тек.б)); тек=хор.reduce((л,q)=>q.р>л.р?q:л); }
+    const ящ=взяты.sort((a,b)=>b.б-a.б), центр=new T.Vector3(), цех={id,имя:кв.имя,кв,цвет,k,часть:имя,бок:имя==='левое'?-1:1,узлы:[]};
+    кв.агенты.forEach((аг,n)=>{ const q=ящ[n], с=Д.сотрудники.find(x=>x.id===аг), нрм=new T.Vector3(ч.н[q.i*4],ч.н[q.i*4+1],ч.н[q.i*4+2]).normalize(), т=new T.Vector3(q.x,q.y,q.z).addScaledVector(нрм,1.2); центр.add(т);
+      const у={id:аг,тип:'агент',имя:с.имя,с,т,н:нрм,цех,вспышка:0,спит:с.статус!=='в работе',без:!с.учётка}; узлы[аг]=у; цех.узлы.push(у); });
+    центр.divideScalar(кв.агенты.length); let бл=null,бр=1e9; for(const q of хор){ const r=(q.x-центр.x)**2+(q.y-центр.y)**2+(q.z-центр.z)**2; if(r<бр){бр=r;бл=q;} } цех.т=new T.Vector3(бл.x,бл.y,бл.z); цех.н=new T.Vector3(ч.н[бл.i*4],ч.н[бл.i*4+1],ч.н[бл.i*4+2]).normalize(); цеха.push(цех); });
+  const найти=(имя,усл,оценка)=>{ const ч=части[имя]; let л=null,ло=-1e9; for(let i=0;i<ч.n;i++){ const p=new T.Vector3(ч.п[i*3],ч.п[i*3+1],ч.п[i*3+2]), n=new T.Vector3(ч.н[i*4],ч.н[i*4+1],ч.н[i*4+2]).normalize(); if(!усл(ч,i)) continue; const o=оценка(p,n); if(o>ло){ло=o;л={т:p.addScaledVector(n,2),н:n};} } return л; };
+  const висок=(ч,i)=>ч.д[i*4+3]>240&&ч.н[i*4+3]>80, открыт=(ч,i)=>ч.н[i*4+3]>80;
+  let верх=-1e9; for(const и of ['левое','правое']){ const ч=части[и]; for(let i=0;i<ч.n;i++) if(Math.abs(ч.п[i*3])<9&&Math.abs(ч.п[i*3+2]-14)<4) верх=Math.max(верх,ч.п[i*3+1]); }
+  const места={прораб:{т:new T.Vector3(0,верх+2,14),н:new T.Vector3(0,.95,.3).normalize()},
+    клод2:найти('левое',висок,(p,n)=>n.dot(обзор)*26-p.x*1.0-Math.abs(p.z-38)*.35), gemini:найти('правое',висок,(p,n)=>n.dot(обзор)*26+p.x*1.0-Math.abs(p.z-38)*.35),
+    codex:найти('мозжечок-л',открыт,(p,n)=>n.dot(обзор)*18+p.z*1.2-Math.abs(p.x+30)*.8), codex2:найти('мозжечок-п',открыт,(p,n)=>n.dot(обзор)*18+p.z*1.2-Math.abs(p.x-30)*.8)};
+  for(const н of Д.нейронки) узлы[н.id]={id:н.id,тип:'ии',имя:н.имя,с:н,...места[н.id],вспышка:0};
+  Д.люди.forEach(л=>{ const б=л.id==='руководитель'?-1:1; узлы[л.id]={id:л.id,тип:'человек',имя:л.имя,с:л,т:new T.Vector3(б*24,-12,-93),н:new T.Vector3(0,.8,-.6),вспышка:0}; });
+}
+// ---- огоньки агентов: размер в пикселях экрана, тёмный ободок, чтобы читались на любой доле
+const ТОЧКИ=`attribute vec4 вид; attribute float ярк; varying vec4 в; varying float я; uniform float дпр; void main(){ в=вид; я=ярк; vec4 p=modelViewMatrix*vec4(position,1.); p.xyz*=1.-5./length(p.xyz); gl_Position=projectionMatrix*p; gl_PointSize=вид.x*дпр*2.6; }`;
+const ОГОНЬ=шейдер({uniforms:{дпр:{value:1}},vertexShader:ТОЧКИ,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+ fragmentShader:`varying vec4 в; varying float я; void main(){ vec2 p=(gl_PointCoord-.5)*2.6; float r=в.y>.5?max(abs(p.x),abs(p.y))*1.12:length(p); float s=fwidth(length(p))*1.2; float диск=1.-smoothstep(.62-s,.62,r), обод=1.-smoothstep(.95-s,.95,r); vec3 я1=vec3(1.05)+я*vec3(1.4,1.1,.5);
+  if(в.z>.5) диск*=smoothstep(.34,.34+s,r); float орл=(в.z>.5?.0:.30+я*.6)*pow(max(0.,1.-length(p)/1.3),2.); float a=обод*.88; vec3 c=mix(vec3(.004,.006,.014),я1*(в.z>.5?.62:1.),диск); vec3 o=c*max(a,диск)+vec3(1.,.93,.8)*орл*(1.-обод); gl_FragColor=vec4(o,max(max(a,диск),орл*.4))*в.w; }`});
+// ---- связи: дуги над корой. Ширина в пикселях, тёмная подложка по краям
+const ОСИ=new T.Vector3(70,58,85);
+// карта высот: как далеко от центра кора в каждую сторону. По ней связи стелются над извилинами, а не летят орбитой
+const КШ=72,КВ=36,высоты=new Float32Array(КШ*КВ);
+function картаВысот(){ const v=new T.Vector3(); for(const ч of Object.values(части)) for(let i=0;i<ч.n;i++){ v.set(ч.п[i*3],ч.п[i*3+1],ч.п[i*3+2]).sub(ЦЕНТР).divide(ОСИ); const r=v.length(), a=Math.floor((Math.atan2(v.z,v.x)/Math.PI+1)/2*КШ)%КШ, b=Math.min(КВ-1,Math.floor(Math.acos(v.y/r)/Math.PI*КВ)); if(r>высоты[b*КШ+a]) высоты[b*КШ+a]=r; }
+  const к=высоты.slice(); for(let b=0;b<КВ;b++) for(let a=0;a<КШ;a++){ let m=0; for(const db of [-1,0,1]) for(const da of [-1,0,1]) m=Math.max(m,к[T.MathUtils.clamp(b+db,0,КВ-1)*КШ+(a+da+КШ)%КШ]); высоты[b*КШ+a]=m; } }
+function высота(v){ const a=(Math.atan2(v.z,v.x)/Math.PI+1)/2*КШ-.5, b=T.MathUtils.clamp(Math.acos(T.MathUtils.clamp(v.y,-1,1))/Math.PI*КВ-.5,0,КВ-1), a0=Math.floor(a),b0=Math.floor(b),f=a-a0,g=b-b0,q=(x,y)=>высоты[Math.min(КВ-1,y)*КШ+(x+КШ)%КШ]; return (q(a0,b0)*(1-f)+q(a0+1,b0)*f)*(1-g)+(q(a0,b0+1)*(1-f)+q(a0+1,b0+1)*f)*g; }
+function дуга(a,b,шагов=36){ const A=a.т.clone().sub(ЦЕНТР).divide(ОСИ),B=b.т.clone().sub(ЦЕНТР).divide(ОСИ), rа=A.length(),rб=B.length(); A.divideScalar(rа);B.divideScalar(rб); const у=Math.acos(T.MathUtils.clamp(A.dot(B),-1,1)), сн=Math.sin(у)||1e-3; let н=[],r=[];
+  for(let i=0;i<=шагов;i++){ const t=i/шагов, v=у<.01?A.clone():A.clone().multiplyScalar(Math.sin((1-t)*у)/сн).addScaledVector(B,Math.sin(t*у)/сн).normalize(); н.push(v); const h=высота(v)+.015+у*.02, ка=Math.max(0,1-t/.3)**2, кб=Math.max(0,1-(1-t)/.3)**2; r.push(h+(rа-h)*ка+(rб-h)*кб); }
+  for(let k=0;k<4;k++) r=r.map((x,i)=>i&&i<шагов?(r[i-1]+2*x+r[i+1])/4:x); return н.map((v,i)=>v.multiplyScalar(r[i]).multiply(ОСИ).add(ЦЕНТР)); }
+const связи=[]; let лента, лентаЯ, лентаЦ;
+function построитьСвязи(){
+  for(const с of Д.связи) связи.push({a:узлы[с.от],b:узлы[с.к],что:с.что,вид:'связь'});
+  for(const с of Д.сотрудники) if(с.учётка) связи.push({a:узлы[с.учётка],b:узлы[с.id],вид:'питание'});
+  for(const м of Д.маршруты) for(const ш of м.шаги) if(!связи.some(е=>е.вид==='связь'&&е.a.id===ш.от&&е.b.id===ш.к)) связи.push({a:узлы[ш.от],b:узлы[ш.к],вид:'сценарий'});
+  const N=36,n=связи.length*(N+1)*2, п=new Float32Array(n*3),сл=new Float32Array(n*3),бт=new Float32Array(n*2),инд=[]; let v=0;
+  связи.forEach((е,i)=>{ е.т=дуга(е.a,е.b,N); е.i=i; е.я=0; for(let k=0;k<=N;k++) for(const б of [-1,1]){ const q=е.т[k], w=k<N?е.т[k+1]:q.clone().multiplyScalar(2).sub(е.т[k-1]); п.set([q.x,q.y,q.z],v*3); сл.set([w.x,w.y,w.z],v*3); бт.set([б,k/N],v*2); if(k<N&&б<0) инд.push(v,v+1,v+2,v+1,v+3,v+2); v++; } });
+  const г=new T.BufferGeometry(); г.setAttribute('position',new T.BufferAttribute(п,3)); г.setAttribute(лат('след'),new T.BufferAttribute(сл,3)); г.setAttribute(лат('бт'),new T.BufferAttribute(бт,2)); лентаЯ=new T.BufferAttribute(new Float32Array(n),1); лентаЦ=new T.BufferAttribute(new Float32Array(n*3),3); г.setAttribute(лат('ярк'),лентаЯ); г.setAttribute(лат('цв'),лентаЦ); г.setIndex(инд);
+  связи.forEach(е=>{ const c=ц(е.вид==='питание'?ЦВЕТ_ИИ[е.a.id]:'#ffe9b8'); for(let k=0;k<(N+1)*2;k++) лентаЦ.setXYZ(е.i*(N+1)*2+k,c.r,c.g,c.b); });
+  лента=new T.Mesh(г,шейдер({uniforms:{экр:{value:new T.Vector2()},время},side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+   vertexShader:`attribute vec3 след,цв; attribute vec2 бт; attribute float ярк; uniform vec2 экр; varying vec2 в; varying float я; varying vec3 ц; void main(){ в=бт; я=ярк; ц=цв; vec4 v=modelViewMatrix*vec4(position,1.); v.xyz*=1.-3./length(v.xyz); vec4 a=projectionMatrix*v, b=projectionMatrix*modelViewMatrix*vec4(след,1.); vec2 d=(b.xy/b.w-a.xy/a.w)*экр; d=length(d)<1e-5?vec2(1.,0.):normalize(d); a.xy+=vec2(-d.y,d.x)*бт.x*(1.2+ярк*1.9)/экр*a.w*2.; gl_Position=a; }`,
+   fragmentShader:`varying vec2 в; varying float я; varying vec3 ц; uniform float время; void main(){ if(я<.01) discard; float s=abs(в.x), ядро=1.-smoothstep(.36,.62,s), a=(1.-smoothstep(.75,1.,s))*я; float бег=.72+.28*sin(в.y*42.-время*7.); vec3 c=ц*ядро*(.55+.75*я)*mix(1.,бег,step(.5,я)); gl_FragColor=vec4(c*a,a*mix(.5,.95,ядро)); }`}));
+  лента.frustumCulled=false; лента.renderOrder=2; мозг.add(лента);
+}
+let огни, огниЯ, огниВ, агентыСп=[], имп, импП, импВ; const импульсы=[], МАКС=1400;
+function построитьОгни(){
+  агентыСп=Object.values(узлы).filter(у=>у.тип==='агент'); const г=new T.BufferGeometry().setFromPoints(агентыСп.map(у=>у.т)); огниВ=new T.BufferAttribute(new Float32Array(агентыСп.length*4),4); огниЯ=new T.BufferAttribute(new Float32Array(агентыСп.length),1); г.setAttribute(лат('вид'),огниВ); г.setAttribute(лат('ярк'),огниЯ); огни=new T.Points(г,ОГОНЬ); огни.renderOrder=3; огни.frustumCulled=false; мозг.add(огни);
+  const и=new T.BufferGeometry(); импП=new T.BufferAttribute(new Float32Array(МАКС*3),3); импВ=new T.BufferAttribute(new Float32Array(МАКС*4),4); и.setAttribute('position',импП); и.setAttribute(лат('вид'),импВ);
+  имп=new T.Points(и,шейдер({uniforms:{дпр:ОГОНЬ.uniforms.дпр},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,vertexShader:`attribute vec4 вид; varying vec4 в; uniform float дпр; void main(){ в=вид; vec4 p=modelViewMatrix*vec4(position,1.); p.xyz*=1.-4./length(p.xyz); gl_Position=projectionMatrix*p; gl_PointSize=вид.x*дпр; }`,
+   fragmentShader:`varying vec4 в; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-r),1.6); vec3 c=mix(vec3(1.7,1.35,.7),vec3(.75,1.2,1.7),в.y); gl_FragColor=vec4(c*a,a*.7)*в.w; }`})); имп.renderOrder=4; имп.frustumCulled=false; мозг.add(имп);
+}
+// ---- глаза руководства: зрачки смотрят на зрителя и чуть следят за мышью
+const глаза=[], мышь={x:0,y:0};
+function построитьГлаза(){ for(const л of Д.люди){ const у=узлы[л.id], м=шейдер({uniforms:{моргн:{value:0},взгл:{value:new T.Vector2()},ярк:{value:1}},vertexShader:`varying vec3 вН; void main(){ вН=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`varying vec3 вН; uniform float моргн,ярк; uniform vec2 взгл; void main(){ vec3 n=normalize(вН); vec2 p=n.xy-взгл; float r=length(p); vec3 c=vec3(.50,.55,.64)*(.16+.62*max(0.,dot(n,normalize(vec3(-.4,.7,.6))))); float рад=1.-smoothstep(.50,.54,r); vec3 ир=mix(vec3(.02,.24,.19),vec3(.08,.50,.38),smoothstep(.2,.5,r))*(.75+.25*sin(atan(p.y,p.x)*26.)); c=mix(c,ир,рад); c=mix(c,vec3(.005),1.-smoothstep(.22,.26,r)); c+=(1.-smoothstep(.05,.12,length(n.xy-взгл*.6-vec2(-.17,.20))))*.7; c+=vec3(.05,.42,.32)*pow(1.-n.z,3.)*.6; float веко=step(1.-моргн*2.,n.y)+step(n.y,-1.+моргн*2.*.6); if(моргн>.02&&веко>0.) c=vec3(.10,.16,.20)*(.4+n.z*.6); gl_FragColor=vec4(c*ярк,1.); }`});
+  const с=new T.Mesh(new T.SphereGeometry(8.5,48,32),м); с.position.copy(у.т); с.userData.узел=у; мозг.add(с); глаза.push({с,м,у,м0:0}); } }
+// ---- свечение: яркое размываем в уменьшенной копии кадра и добавляем сверху
+const цель=(ш,в,s)=>new T.WebGLRenderTarget(ш,в,{type:T.HalfFloatType,samples:s||0,depthBuffer:!!s}); let кадр,мал=[];
+const экр=new T.Scene(), плоск=new T.Mesh(new T.PlaneGeometry(2,2)), кам2=new T.OrthographicCamera(-1,1,1,-1,0,1); экр.add(плоск); плоск.frustumCulled=false;
+const шм=(ф,u)=>шейдер({vertexShader:'varying vec2 т;void main(){т=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 т;'+ф,uniforms:u,depthTest:false,depthWrite:false});
+const мРазм=шм(`uniform sampler2D к;uniform vec2 ш;uniform float порог;void main(){vec3 s=vec3(0.);float q=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);vec3 c=texture2D(к,т+ш*float(i)).rgb;float я=max(c.r,max(c.g,c.b));c*=max(0.,я-порог)/max(я,.001);s+=c*w;q+=w;}gl_FragColor=vec4(s/q,1.);}`,{к:{value:null},ш:{value:new T.Vector2()},порог:{value:0}});
+const мИтог=шм(`uniform sampler2D к,а,б;uniform float пр;void main(){vec4 о=texture2D(к,т);vec3 g=texture2D(а,т).rgb*.55+texture2D(б,т).rgb*.75;vec2 p=(т-.5)*vec2(пр,1.);vec3 фон=mix(vec3(.010,.016,.036),vec3(.0015,.002,.005),smoothstep(.05,.85,length(p)));
+ vec3 c=фон*(1.-о.a)+о.rgb+g;c=c/(1.+max(max(c.r,c.g),c.b)*.22)*1.12;c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/255.;gl_FragColor=vec4(c,1.);}`,{к:{value:null},а:{value:null},б:{value:null},пр:{value:1}});
+function проход(м,куда){ плоск.material=м; р.setRenderTarget(куда); р.render(экр,кам2); }
+function размыть(из,A,B,шаг,порог){ мРазм.uniforms.к.value=из.texture; мРазм.uniforms.порог.value=порог; мРазм.uniforms.ш.value.set(шаг/A.width,0); проход(мРазм,A); мРазм.uniforms.к.value=A.texture; мРазм.uniforms.порог.value=0; мРазм.uniforms.ш.value.set(0,шаг/A.height); проход(мРазм,B); }
+
+
+// ---- камера. Она стоит за затылком: лоб дальше, затылок и мозжечок ближе
+const ВИДЫ={'Под наклоном':[0,60],'Сверху':[0,89],'Слева':[-90,8],'Справа':[90,8],'Сзади':[0,8]}; let Ш,В,даль=480,полёт=null,узко=false; const сдв={x:0,y:0,цx:0,цy:0};
+const место=([а,h],r=даль)=>new T.Spherical(r,Math.max(.02,(90-h)*Math.PI/180),а*Math.PI/180);
+for(const и in ВИДЫ){ const к=document.createElement('button'); к.textContent=и; if(и!=='Под наклоном'&&и!=='Сверху') к.className='шир'; к.onclick=()=>{ сбросить(); повернуть(и); }; эл('виды').append(к); }
+const отметить=и=>[...эл('виды').children].forEach(к=>к.setAttribute('aria-pressed',к.textContent===и));
+function лететь(до,сразу){ const от=new T.Spherical().setFromVector3(кам.position); if(сразу||тихо){ полёт=null; кам.position.setFromSpherical(до); кам.lookAt(0,0,0); упр.update(); return; } let dт=до.theta-от.theta; dт=Math.atan2(Math.sin(dт),Math.cos(dт)); полёт={от,до,dт,t:0}; }
+function повернуть(и,сразу){ отметить(и); лететь(место(ВИДЫ[и]),сразу); }
+const кТочке=(т,r)=>{ const s=new T.Spherical().setFromVector3(т.clone().sub(ЦЕНТР)); s.radius=r; s.phi=T.MathUtils.clamp(s.phi,.12,1.75); return s; };
+упр.addEventListener('start',()=>{полёт=null;отметить('');});
+function размер(){ Ш=innerWidth;В=innerHeight;узко=Ш<=820; for(const э of имена.values()) э.р=null; р.setSize(Ш,В,false); кам.aspect=Ш/В; const низ=узко?235:188, верх=60, доля=Math.max(.42,(В-низ-верх)/В), было=даль; даль=Math.max(440*.80/доля,440*.625*В/(.80*Ш)); кам.position.setLength(кам.position.length()*даль/было); if(полёт){ полёт.от.radius*=даль/было; полёт.до.radius*=даль/было; } упр.minDistance=даль*.5; упр.maxDistance=даль*1.25; сдвиг(); сдв.x=сдв.цx;сдв.y=сдв.цy;
+  const d=р.getPixelRatio(),w=Math.round(Ш*d),h=Math.round(В*d); ОГОНЬ.uniforms.дпр.value=d; лента?.material.uniforms.экр.value.set(Ш,В); [кадр,...мал].forEach(x=>x&&x.dispose()); кадр=цель(w,h,4); мал=[4,4,12,12].map(k=>цель(Math.ceil(w/k),Math.ceil(h/k))); }
+function сдвиг(){ const откр=!эл('карта').hidden; document.body.classList.toggle('открыто',откр); сдв.цx=откр&&!узко?170:0; сдв.цy=узко?(откр?В*.20:88):62; }
+
+// ---- что выбрано
+const имена=new Map(); let выбран=null, цехВ=null, наведён=null, наведЦех=null;
+const видно=(т,н)=>{ const v=т.clone().sub(ЦЕНТР); return кам.position.clone().sub(v).normalize().dot(н)>.06; };
+const наЭкран=т=>{ const v=т.clone().sub(ЦЕНТР).project(кам); return [(v.x+1)/2*Ш,(1-v.y)/2*В]; };
+let откуда=null; function карта(html){ const к=эл('карта'), был=document.activeElement, внутри=к.contains(был); if(к.hidden) откуда=был; к.innerHTML='<button class="закр" aria-label="Закрыть">×</button>'+html; к.hidden=false; к.scrollTop=0; if(внутри||был?.matches?.(':focus-visible')) к.querySelector('.закр').focus(); к.querySelector('.закр').onclick=()=>{ сбросить(); повернуть('Под наклоном'); }; к.querySelectorAll('[data-у]').forEach(б=>б.onclick=()=>выбрать(узлы[б.dataset.у])); сдвиг(); }
+const кнопки=сп=>`<div class="кн">${[...new Set(сп)].map(у=>`<button data-у="${экран(у.id)}">${экран(у.имя)}</button>`).join('')}</div>`;
+function сбросить(){ const к=эл('карта'), вернуть=к.contains(document.activeElement); выбран=цехВ=null; к.hidden=true; if(вернуть&&откуда?.isConnected&&откуда!==document.body) requestAnimationFrame(()=>откуда.focus()); сдвиг(); }
+const чисто=с=>с.replace(/\.$/,'');
+function выбрать(у){ сценСтоп(); выбран=у; цехВ=null; у.вспышка=1; const с=у.с, вх=связи.filter(е=>е.вид==='связь'&&е.b===у).map(е=>е.a), вых=связи.filter(е=>е.вид==='связь'&&е.a===у).map(е=>е.b); let т='';
+  if(у.тип==='агент') т=`<h2>${экран(у.имя)}</h2><p class="мета">Цех «${экран(у.цех.имя)}», ${ИМЯ_ДОЛИ[у.цех.k]}</p><dl><dt>Что делает</dt><dd>${экран(с.делает)}</dd><dt>Получает</dt><dd>${экран(с.получает)}</dd><dt>Отдаёт</dt><dd>${экран(с.отдаёт)}</dd><dt>На чём работает</dt><dd>${с.учётка?экран(узлы[с.учётка].имя+', '+с.модель):'Программа без ИИ'}</dd><dt>Состояние</dt><dd>${экран(с.статус)}${с.дел?', дел за неделю: '+с.дел:''}</dd></dl>`;
+  else if(у.тип==='ии'){ const сп=Д.сотрудники.filter(x=>x.учётка===у.id).map(x=>узлы[x.id]); т=`<h2>${экран(у.имя)}</h2><p class="мета">${экран(МЕСТО[у.id])}</p><dl><dt>Что делает</dt><dd>${экран(с.делает)}</dd><dt>Модель</dt><dd>${экран(с.модель)}</dd>${с.лимит?`<dt>Потрачено лимита</dt><dd>${с.лимит['5 часов']}% за 5 часов, ${с.лимит['неделя']}% за неделю</dd>`:''}${сп.length?`<dt>На этой нейросети работают: ${сп.length}</dt><dd>${кнопки(сп)}</dd>`:''}</dl>`; }
+  else т=`<h2>${экран(у.имя)}</h2><p class="мета">Глаза фабрики</p><dl><dt>Что делает</dt><dd>${экран(с.делает)}</dd></dl>`;
+  if(вх.length) т+=`<dl><dt>Получает работу от</dt><dd>${кнопки(вх)}</dd></dl>`; if(вых.length) т+=`<dl><dt>Передаёт работу</dt><dd>${кнопки(вых)}</dd></dl>`;
+  карта(т); отметить(''); const напр=new T.Spherical().setFromVector3(кам.position), близко=кам.position.clone().normalize().dot(у.т.clone().sub(ЦЕНТР).normalize())>.55; if(у.тип==='агент') лететь(близко?Object.assign(напр,{radius:Math.min(напр.radius,даль*.86)}):кТочке(у.т,даль*.86)); else повернуть('Под наклоном'); }
+function открытьЦех(цх){ сценСтоп(); выбран=null; цехВ=цх; const раб=цх.узлы.filter(у=>!у.спит).length; карта(`<h2 style="color:${цх.цвет}">${экран(цх.имя)}</h2><p class="мета">${цх.бок<0?'Левое':'Правое'} полушарие, ${ИМЯ_ДОЛИ[цх.k]}. Агентов: ${цх.узлы.length}, сейчас в работе: ${раб}</p><dl>${цх.кв.подгруппы.map(г=>`<dt>${экран(г.имя)}</dt><dd>${кнопки(г.агенты.map(а=>узлы[а]))}</dd>`).join('')}</dl>`); отметить(''); const s=кТочке(цх.т,даль*(узко?.74:.62)); if(цх.k===0) s.phi=Math.max(.35,s.phi*.8); лететь(s); }
+
+// ---- мышь и касания
+const луч=new T.Raycaster(); let нажат=null; const пальцы=new Set();
+function узелПод(x,y){ let л=null,р0=узко?26:16; for(const у of Object.values(узлы)){ if(!видно(у.т,у.н)) continue; const [a,b]=наЭкран(у.т), d=Math.hypot(a-x,b-y)-(у.тип==='человек'?10:0); if(d<р0){р0=d;л=у;} } return л; }
+function доляПод(x,y){ луч.setFromCamera(new T.Vector2(x/Ш*2-1,1-y/В*2),кам); const п=луч.intersectObjects([...Object.values(части).map(ч=>ч.с),...глаза.map(г=>г.с)],false)[0]; if(!п) return null; if(п.object.userData.узел) return п.object.userData.узел; const {имя,д}=п.object.userData; if(имя==='ствол') return узлы.прораб; if(имя==='мозжечок-л') return узлы.codex; if(имя==='мозжечок-п') return узлы.codex2; let k=0; for(let i=1;i<4;i++) if(д[п.face.a*4+i]>д[п.face.a*4+k]) k=i; return k===3?узлы[имя==='левое'?'клод2':'gemini']:цеха.find(ц=>ц.часть===имя&&ц.k===k); }
+холст.addEventListener('pointerdown',e=>{ пальцы.add(e.pointerId); нажат=пальцы.size>1?null:{x:e.clientX,y:e.clientY,t:performance.now()}; холст.classList.add('тянут'); });
+for(const с of ['pointerup','pointercancel']) addEventListener(с,e=>{ пальцы.delete(e.pointerId); холст.classList.remove('тянут'); });
+холст.addEventListener('pointerup',e=>{ if(!нажат||Math.hypot(e.clientX-нажат.x,e.clientY-нажат.y)>6||performance.now()-нажат.t>700) return; нажат=null; const у=узелПод(e.clientX,e.clientY); if(у) return выбрать(у); const д=доляПод(e.clientX,e.clientY); if(!д){ if(выбран||цехВ){ сбросить(); повернуть('Под наклоном'); } } else д.узлы?открытьЦех(д):выбрать(д); });
+let мышьТ=0; холст.addEventListener('pointermove',e=>{ мышь.x=e.clientX/Ш*2-1; мышь.y=1-e.clientY/В*2; if(e.pointerType!=='mouse'||e.buttons) return; const т=performance.now(); if(т-мышьТ<70) return; мышьТ=т; наведён=узелПод(e.clientX,e.clientY); const д=наведён?null:доляПод(e.clientX,e.clientY); наведЦех=д?.узлы?д:null; if(д&&!д.узлы) наведён=д; холст.classList.toggle('можно',!!(наведён||наведЦех)); });
+холст.addEventListener('pointerleave',()=>{наведён=наведЦех=null;});
+
+// ---- сценарии: сигнал идёт от агента к агенту, внизу подпись шага
+const ПАУЗА='<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>', ПУСК='<svg viewBox="0 0 16 16"><path d="M4 2v12l9-6z"/></svg>';
+let готов=false; const сц={м:0,ш:-1,идёт:false,ждать:0,итог:false,путь:null};
+Д.маршруты.forEach((м,i)=>{ const к=document.createElement('button'); к.textContent=м.имя; к.onclick=()=>начать(i); эл('сцен').append(к); });
+function кнСц(){ [...эл('сцен').children].forEach((к,i)=>к.setAttribute('aria-pressed',сц.ш>=0&&i===сц.м)); эл('кПау').innerHTML=сц.идёт?ПАУЗА:ПУСК; эл('кПау').setAttribute('aria-label',сц.идёт?'Пауза':'Показать'); }
+function сценСтоп(){ убратьСигнал(); сц.идёт=false; сц.путь=null; кнСц(); }
+function начать(i,идёт=true){ if(!готов) return; сбросить(); повернуть('Под наклоном'); сц.м=i; сц.ш=-1; сц.итог=false; сц.идёт=идёт; шаг(1); }
+function шаг(d){ убратьСигнал(); const м=Д.маршруты[сц.м]; if(сц.итог&&d>0) return начать((сц.м+1)%Д.маршруты.length,сц.идёт); сц.ш=Math.max(0,сц.ш+d); сц.итог=сц.ш>=м.шаги.length; if(выбран||цехВ){ сбросить(); повернуть('Под наклоном'); }
+  if(сц.итог){ сц.ш=м.шаги.length; сц.путь=null; сц.ждать=5; эл('пШаг').textContent=м.имя+': готово'; эл('пТекст').textContent=м.итог; for(const ш of м.шаги){узлы[ш.от].вспышка=1.6;узлы[ш.к].вспышка=1.6;} return кнСц(); }
+  const ш=м.шаги[сц.ш], е=связи.find(е=>е.вид!=='питание'&&е.a.id===ш.от&&е.b.id===ш.к); сц.путь=е; сц.ждать=Math.max(3.4,ш.текст.length*.055); е.a.вспышка=1.3; пустить(е,.75,true,true); эл('пШаг').textContent=`Шаг ${сц.ш+1} из ${м.шаги.length}. ${м.имя}`; эл('пТекст').textContent=ш.текст; кнСц(); }
+эл('кВпе').onclick=()=>сц.ш<0?начать(сц.м):шаг(1); эл('кНаз').onclick=()=>{ if(сц.ш>0) шаг(-1); }; эл('кПау').onclick=()=>{ if(сц.ш<0) return начать(сц.м); сц.идёт=!сц.идёт; if(сц.идёт&&!сц.путь&&!сц.итог) шаг(0); кнСц(); };
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ сбросить(); повернуть('Под наклоном'); } if(!готов||закрыто()||e.target.closest?.('button,a')) return; if(e.key===' '){ e.preventDefault(); эл('кПау').click(); } if(e.key==='ArrowRight') эл('кВпе').click(); if(e.key==='ArrowLeft') эл('кНаз').click(); });
+function пустить(е,ск,ярк,шага){ if(импульсы.length<90) импульсы.push({е,t:0,ск,ярк,шага}); }
+function убратьСигнал(){ for(let i=импульсы.length-1;i>=0;i--) if(импульсы[i].шага) импульсы.splice(i,1); }
+
+// ---- подписи поверх картинки
+const слой=эл('слой'), лин=эл('линии'), НС='http://www.w3.org/2000/svg';
+function построитьПодписи(){
+  for(const цх of цеха){ const б=document.createElement('button'); б.className='цех'; б.innerHTML=`<b style="color:${цх.цвет}">${экран(цх.имя)}</b><span>${ИМЯ_ДОЛИ[цх.k]}, агентов: ${цх.узлы.length}</span>`; б.onclick=()=>открытьЦех(цх); б.onpointerenter=()=>наведЦех=цх; б.onpointerleave=()=>наведЦех=null; слой.append(б); цх.эл=б; цх.л=document.createElementNS(НС,'path'); цх.л.setAttribute('fill','none'); цх.л.setAttribute('stroke',цх.цвет); цх.л.setAttribute('stroke-width','1.5'); лин.append(цх.л);
+    const ч=document.createElement('button'); ч.innerHTML=`<i style="background:${цх.цвет}"></i>${экран(цх.имя)}`; ч.onclick=()=>открытьЦех(цх); эл('чипы').append(ч); }
+  for(const н of Д.нейронки){ const у=узлы[н.id], д=document.createElement('div'); д.className='ии'; д.style.setProperty('--ц',ЦВЕТ_ИИ[н.id]); д.innerHTML=`<button aria-label="${экран(н.имя)}"><svg viewBox="0 0 24 24"><path d="${Ф.значки[ЗНАК[н.id]][1]}"/></svg></button>`; д.firstChild.onclick=()=>выбрать(у); слой.append(д); у.эл=д; }
+  эл('счёт').textContent=`Агентов: ${Д.сотрудники.length}, цехов: ${цеха.length}, нейросетей: ${Д.нейронки.length}`; эл('пометка').textContent=Д.пометка;
+}
+function подписи(){
+  const ряды={'-1':[],'1':[]}, занято=[]; const закр=!!(выбран||цехВ);
+  if(!узко){ for(const м of цеха){ const в=!закр&&видно(м.т,м.н); [м.x,м.y]=наЭкран(м.т); м.эл.style.opacity=в?1:0; м.эл.style.pointerEvents=в?'auto':'none'; м.эл.tabIndex=в?0:-1; м.л.style.opacity=в?.7:0; if(в) ряды[Math.abs(м.x-Ш/2)<8?м.бок:м.x<Ш/2?-1:1].push(м); }
+    for(const с of [-1,1]){ let пред=-1e9; for(const м of ряды[с].sort((a,b)=>a.y-b.y)){ const ы=Math.max(м.y-16,пред+62); пред=ы; const к=Math.max(24,Ш/2-В*.74), w=м.эл.offsetWidth, w1=м.эл.firstChild.firstChild?w:0, x=с<0?к:Ш-к-w; м.эл.classList.toggle('справа',с>0); м.эл.style.transform=`translate(${x}px,${ы-14}px)`; const x1=с<0?x+w+10:x-10; м.л.setAttribute('d',`M${x1} ${ы} L${x1-с*18} ${ы} L${м.x} ${м.y}`); занято.push([x,ы-14,x+w,ы+32]); } } }
+  for(const н of Д.нейронки){ const у=узлы[н.id], в=видно(у.т,у.н), [x,y]=наЭкран(у.т); у.эл.style.opacity=в?1:0; у.эл.firstChild.style.pointerEvents=в?'auto':'none'; у.эл.firstChild.tabIndex=в?0:-1; у.эл.style.transform=`translate(${x}px,${y}px) scale(${1+у.вспышка*.12})`; у.эл.classList.toggle('выбран',у===выбран); if(в) занято.push([x-20,y-20,x+20,y+20]); }
+  // кого подписать: выбранного и его соседей, агентов открытого цеха, участников шага, того, на кого навели
+  const нужны=new Map(); const надо=(у,гл)=>{ if(у&&(гл||!нужны.has(у))) нужны.set(у,гл); };
+  надо(наведён,true); if(сц.путь&&!закр){ надо(сц.путь.a,true); надо(сц.путь.b,true); } надо(выбран,true); if(выбран&&выбран.тип!=='ии') for(const е of связи) if(е.вид==='связь'&&(е.a===выбран||е.b===выбран)) надо(е.a===выбран?е.b:е.a,false); if(цехВ) цехВ.узлы.forEach(у=>надо(у,false)); if(!цехВ&&!узко) Д.нейронки.forEach(н=>надо(узлы[н.id],false)); if(!закр) Д.люди.forEach(л=>надо(узлы[л.id],false));
+  for(const [у,э] of имена) if(!нужны.has(у)) э.style.display='none';
+  for(const [у,гл] of [...нужны].sort((a,b)=>b[1]-a[1])){ let э=имена.get(у); if(!э){ э=document.createElement('div'); э.className='имя'; э.textContent=у.имя; слой.append(э); имена.set(у,э); } if(!видно(у.т,у.н)){ э.style.display='none'; continue; } э.style.display=''; э.classList.toggle('гл',!!гл); const [x,y]=наЭкран(у.т), [w,h]=э.р??=[э.offsetWidth,э.offsetHeight], o=у.тип==='ии'?25:у.тип==='человек'?31:11; const слева=[x-o-w,y-h/2],справа=[x+o,y-h/2],снизу=[x-w/2,y+o],сверху=[x-w/2,y-o-h]; const вар=узко&&у.тип==='человек'?[у.id==='руководитель'?[x+14-w,y-20-h]:[x-14,y-20-h]]:у.тип==='ии'&&у.id!=='прораб'&&!у.id.startsWith('codex')||у.тип==='человек'?(x<Ш/2-сдв.x?[слева,справа,снизу,сверху]:[справа,слева,снизу,сверху]):у.тип==='ии'?[снизу,справа,слева,сверху]:[справа,слева,сверху,снизу,[x+o,y+4],[x+o,y-h-4],[x-o-w,y+4],[x-o-w,y-h-4],[x-8,y+o+4],[x-8,y-o-h-4]];
+    let м=вар.find(([a,b])=>a>4&&a+w<Ш-4&&b>4&&!занято.some(з=>a<з[2]&&a+w>з[0]&&b<з[3]&&b+h>з[1])); if(!м){ if(!гл){ э.style.display='none'; continue; } м=[T.MathUtils.clamp(вар[0][0],6,Ш-w-6),вар[0][1]]; } э.style.transform=`translate(${м[0]}px,${м[1]}px)`; занято.push([м[0]-2,м[1]-1,м[0]+w+2,м[1]+h+1]); }
+}
+// ---- один кадр
+let было=0; function кадрик(мс){ requestAnimationFrame(кадрик); if(document.hidden||!наВиду){было=мс;return;} const dt=Math.min(.05,(мс-было)/1000); было=мс; жить(dt); рисовать(); }
+function жить(dt){
+  if(!тихо) время.value+=dt; const к=1-Math.exp(-dt*7);
+  if(полёт){ полёт.t=Math.min(1,полёт.t+dt/1.1); const e=1-Math.pow(1-полёт.t,3), п=полёт; кам.position.setFromSpherical(new T.Spherical(п.от.radius+(п.до.radius-п.от.radius)*e,п.от.phi+(п.до.phi-п.от.phi)*e,п.от.theta+п.dт*e)); кам.lookAt(0,0,0); if(п.t>=1) полёт=null; } упр.update();
+  сдв.x+=(сдв.цx-сдв.x)*(тихо?1:к); сдв.y+=(сдв.цy-сдв.y)*(тихо?1:к); кам.setViewOffset(Ш,В,сдв.x,сдв.y,Ш,В); кам.updateMatrixWorld();
+  if(сц.идёт){ сц.ждать-=dt; if(сц.ждать<=0) шаг(1); }
+  if(!тихо&&Math.random()<dt*(закрыто()?.0:2.6)){ const сп=связи.filter(е=>е.вид==='связь'); пустить(сп[Math.random()*сп.length|0],.45+Math.random()*.3,false); }
+  if(!тихо&&выбран&&Math.random()<dt*3){ const сп=связи.filter(е=>(е.вид==='связь'&&(е.a===выбран||е.b===выбран))||(е.вид==='питание'&&е.a===выбран)); if(сп.length) пустить(сп[Math.random()*сп.length|0],.8,true); }
+  let v=0; for(let i=импульсы.length-1;i>=0;i--){ const и=импульсы[i]; и.t+=dt*и.ск; if(и.t>=1){ и.е.b.вспышка=Math.max(и.е.b.вспышка,и.ярк?1.2:.5); импульсы.splice(i,1); continue; } const хв=и.ярк?14:9; for(let j=0;j<хв&&v<МАКС;j++){ const t=(и.t-j*.012)*36; if(t<0) break; const a=Math.floor(t),A=и.е.т[a],B=и.е.т[Math.min(36,a+1)],f=t-a,с=1-j/хв; импП.setXYZ(v,A.x+(B.x-A.x)*f,A.y+(B.y-A.y)*f,A.z+(B.z-A.z)*f); импВ.setXYZW(v,(и.ярк?17:9)*(.35+.65*с),и.ярк?0:1,0,с*с*(и.ярк?1:.8)); v++; } } имп.geometry.setDrawRange(0,v); импП.needsUpdate=импВ.needsUpdate=true;
+  const NN=37*2; for(const е of связи){ let ц=0; if(е===сц.путь&&!закрыто()) ц=1; else if(выбран){ if(е.вид==='связь'&&(е.a===выбран||е.b===выбран)) ц=1; else if(е.вид==='питание'&&е.a===выбран) ц=.55; else if(е.вид==='питание'&&е.b===выбран) ц=.7; } else if(цехВ) ц=е.вид==='связь'&&е.a.цех===цехВ&&е.b.цех===цехВ?.6:0; else ц=е.вид==='связь'?.13:0; if(Math.abs(ц-е.я)<.004&&е.я===ц) continue; е.я+=(ц-е.я)*к; if(Math.abs(ц-е.я)<.004) е.я=ц; лентаЯ.array.fill(е.я,е.i*NN,(е.i+1)*NN); лентаЯ.needsUpdate=true; }
+  const рядом=выбран?new Set([выбран,...связи.filter(е=>е.a===выбран||е.b===выбран).flatMap(е=>[е.a,е.b])]):null;
+  агентыСп.forEach((у,i)=>{ const важен=рядом?рядом.has(у):цехВ?у.цех===цехВ:true, р0=(у.с.модель?.startsWith('Opus')?8.5:7)*(узко?.86:1)*(цехВ===у.цех?1.35:1)*(у===выбран||у===наведён?1.5:1)*(1+Math.min(1,у.вспышка)*.45); огниВ.setXYZW(i,р0,у.без?1:0,у.спит?1:0,важен?1:.22); огниЯ.setX(i,Math.min(1.5,у.вспышка)); }); огниВ.needsUpdate=огниЯ.needsUpdate=true; for(const у of Object.values(узлы)) у.вспышка=Math.max(0,у.вспышка-dt*.9);
+  // доли: открытая ярче, остальные гаснут
+  const яркЗ=(цх)=>цехВ?(цх===цехВ?1.12:.24):выбран?(выбран.цех===цх?.85:.42):цх===наведЦех?1.35:1, яркИ=id=>цехВ?.24:выбран?(выбран.id===id?1.35:.42):наведён?.id===id?1.35:1;
+  const к3=(ч,id)=>{ const y=части[ч].м.uniforms.яркость.value; y.w+=(яркИ(id)-y.w)*к; }; for(const цх of цеха){ const y=части[цх.часть].м.uniforms.яркость.value, o='xyz'[цх.k]; y[o]+=(яркЗ(цх)-y[o])*к; } к3('левое','клод2');к3('правое','gemini');к3('мозжечок-л','codex');к3('мозжечок-п','codex2');к3('ствол','прораб');
+  for(const г of глаза){ const [x,y]=наЭкран(г.у.т), вx=T.MathUtils.clamp(((мышь.x+1)/2*Ш-x)/Ш,-.5,.5)*.5, вy=T.MathUtils.clamp((y-(1-мышь.y)/2*В)/В,-.5,.5)*.5; const в=г.м.uniforms.взгл.value; в.x+=(вx-в.x)*к; в.y+=(вy-в.y)*к; г.м.uniforms.ярк.value+=((закрыто()&&выбран!==г.у?.4:1)-г.м.uniforms.ярк.value)*к; }
+  if(!тихо){ if(Math.random()<dt*.22) глаза.forEach(г=>г.м0=1); for(const г of глаза){ г.м0=Math.max(0,г.м0-dt*4.5); г.м.uniforms.моргн.value=Math.sin(г.м0*Math.PI); } }
+}
+const закрыто=()=>!!(выбран||цехВ);
+function рисовать(){ р.setRenderTarget(кадр); р.setClearColor(0,0); р.clear(); р.render(сцена,кам); размыть(кадр,мал[0],мал[1],1,.42); размыть(мал[1],мал[2],мал[3],1.4,0); const u=мИтог.uniforms; u.к.value=кадр.texture;u.а.value=мал[1].texture;u.б.value=мал[3].texture;u.пр.value=Ш/В; проход(мИтог,null); подписи(); }
+
+кам.position.setFromSpherical(место(ВИДЫ['Под наклоном']));
+загрузить().then(()=>{ картаВысот(); расставить(); построитьСвязи(); построитьОгни(); построитьГлаза(); построитьПодписи(); готов=true; размер(); addEventListener('resize',размер); кнСц(); эл('ждём').remove(); повернуть('Под наклоном',true); requestAnimationFrame(кадрик); if(!тихо){ const пуск=()=>{ if(!наВиду) return setTimeout(пуск,800); if(сц.ш<0&&!закрыто()) начать(0); }; setTimeout(пуск,3500); }
+  window.мозгПроверка={узлы,цеха,связи,сц,видно,наЭкран,выбрать,открытьЦех,начать,сбросить,повернуть}; }).catch(e=>{ эл('ждём').textContent='Не загрузилось: '+e.message; console.error(e); });
+</script></body></html>

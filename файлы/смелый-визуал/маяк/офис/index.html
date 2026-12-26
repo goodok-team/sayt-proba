@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фабрика ИИ-агентов — демо</title>
+<!-- СБОРКА: собрать.py вставляет файлы, помеченные data-встроить, прямо в страницу → готово/фабрика.html (один файл, без сети) -->
+<link rel="stylesheet" href="общее/оболочка.css" data-встроить>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Фабрика ИИ-агентов</h1>
+    <p class="sub">5 нейросетей и 52 агента работают одной командой. Выбери вид и сценарий — фабрика покажет путь по шагам.</p>
+  </div>
+  <div class="right">
+    <nav class="views" id="views" aria-label="Вид фабрики"></nav>
+    <label class="tok"><input type="checkbox" id="anim" checked> Движение</label>
+  </div>
+</header>
+<p class="demo-note">Демонстрационные данные: магазины, лимиты и число дел вымышлены.</p>
+<nav class="scen" id="scen" aria-label="Сценарии"></nav>
+<main class="stage" id="stage"></main>
+<section class="step" id="step" aria-live="polite"></section>
+<aside class="info" id="info" hidden></aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="джимини" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3186ff"/><stop offset=".5" stop-color="#8b7cf6"/><stop offset="1" stop-color="#e2758f"/></linearGradient></defs></svg>
+
+<script src="общее/данные.js" data-встроить></script>
+<script>window.ВИДЫ = [];</script>
+<!-- ВИДЫ: порядок = порядок кнопок. Каждый файл добавляет себя в window.ВИДЫ (договор — ДОГОВОР.md) -->
+<script src="виды/схема.js" data-встроить></script>
+<script src="виды/город.js" data-встроить></script>
+<script src="офис/спрайты.js" data-встроить></script>
+<script src="виды/офис.js" data-встроить></script>
+<script src="общее/оболочка.js" data-встроить></script>
+</body>
+</html>
